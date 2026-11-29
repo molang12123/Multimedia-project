@@ -1,0 +1,89 @@
+[gd_scene format=3 uid="uid://qorw3v6lfhay"]
+
+[ext_resource type="Script" uid="uid://dbh0cqotpqlfw" path="res://scripts/ui/pause_overlay.gd" id="1_g1gh6"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vox1u"]
+bg_color = Color(0.22352941, 0.4862745, 0.76862746, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_26f1b"]
+bg_color = Color(0.22352941, 0.4862745, 0.76862746, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sduh4"]
+bg_color = Color(0.22352941, 0.4862745, 0.76862746, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[node name="PauseOverlay" type="Control" unique_id=1298444192]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_g1gh6")
+
+[node name="Background" type="ColorRect" parent="." unique_id=959920630]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.7019608, 0.0627451, 0.09411765, 0.15294118)
+
+[node name="CenterContainer" type="CenterContainer" parent="Background" unique_id=2142029835]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Background/CenterContainer" unique_id=950884830]
+custom_minimum_size = Vector2(420, 400)
+layout_mode = 2
+
+[node name="Content" type="VBoxContainer" parent="Background/CenterContainer/Panel" unique_id=1514293491]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Title" type="Label" parent="Background/CenterContainer/Panel/Content" unique_id=27394537]
+custom_minimum_size = Vector2(0, 68)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5529412, 0.78431374, 1, 1)
+theme_override_font_sizes/font_size = 48
+text = "暫停"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ResumeButton" type="Button" parent="Background/CenterContainer/Panel/Content" unique_id=1057660799]
+custom_minimum_size = Vector2(0, 68)
+layout_mode = 2
+theme_override_font_sizes/font_size = 67
+theme_override_styles/normal = SubResource("StyleBoxFlat_vox1u")
+text = "繼續遊戲"
+
+[node name="RestartButton" type="Button" parent="Background/CenterContainer/Panel/Content" unique_id=1463459802]
+custom_minimum_size = Vector2(0, 68)
+layout_mode = 2
+theme_override_font_sizes/font_size = 67
+theme_override_styles/normal = SubResource("StyleBoxFlat_26f1b")
+text = "重新開始"
+
+[node name="MenuButton" type="Button" parent="Background/CenterContainer/Panel/Content" unique_id=360133202]
+custom_minimum_size = Vector2(0, 68)
+layout_mode = 2
+theme_override_font_sizes/font_size = 67
+theme_override_styles/normal = SubResource("StyleBoxFlat_sduh4")
+text = "離開遊戲"

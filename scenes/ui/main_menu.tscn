@@ -1,0 +1,113 @@
+[gd_scene format=3 uid="uid://cwdk260krgs58"]
+
+[ext_resource type="Script" uid="uid://juaq3sig6wif" path="res://scripts/ui/main_menu.gd" id="1_sl1te"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rhts7"]
+bg_color = Color(0.22352941, 0.4862745, 0.76862746, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7vrkn"]
+bg_color = Color(0.16078432, 0.20784314, 0.2901961, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fu7sn"]
+bg_color = Color(0.16078432, 0.20784314, 0.2901961, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jix8l"]
+bg_color = Color(0.16078432, 0.20784314, 0.2901961, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[node name="MainMenu" type="Control" unique_id=1517259443]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_sl1te")
+
+[node name="Background" type="ColorRect" parent="." unique_id=1668657721]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.08235294, 0.105882354, 0.16862746, 1)
+
+[node name="Content" type="VBoxContainer" parent="Background" unique_id=1746751638]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="Title" type="Label" parent="Background/Content" unique_id=2092528414]
+layout_mode = 2
+theme_override_font_sizes/font_size = 96
+text = "RHYTHM BEAT"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Subtitle" type="Label" parent="Background/Content" unique_id=76874865]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5529412, 0.78431374, 1, 1)
+theme_override_font_sizes/font_size = 48
+text = "銀齡節奏"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Spacer" type="Control" parent="Background/Content" unique_id=1727038383]
+layout_mode = 2
+
+[node name="StartButton" type="Button" parent="Background/Content" unique_id=696279811]
+custom_minimum_size = Vector2(0, 68)
+layout_mode = 2
+theme_override_font_sizes/font_size = 67
+theme_override_styles/normal = SubResource("StyleBoxFlat_rhts7")
+text = "開始遊戲"
+
+[node name="FreePlayButton" type="Button" parent="Background/Content" unique_id=83672924]
+custom_minimum_size = Vector2(0, 68)
+layout_mode = 2
+theme_override_font_sizes/font_size = 67
+theme_override_styles/normal = SubResource("StyleBoxFlat_7vrkn")
+text = "自由遊玩"
+
+[node name="TutorialButton" type="Button" parent="Background/Content" unique_id=1107471894]
+custom_minimum_size = Vector2(0, 68)
+layout_mode = 2
+theme_override_font_sizes/font_size = 67
+theme_override_styles/normal = SubResource("StyleBoxFlat_fu7sn")
+text = "遊戲教學"
+
+[node name="SettingsButton" type="Button" parent="Background/Content" unique_id=1033114173]
+custom_minimum_size = Vector2(0, 68)
+layout_mode = 2
+theme_override_font_sizes/font_size = 67
+theme_override_styles/normal = SubResource("StyleBoxFlat_jix8l")
+text = "遊戲設定"
+
+[node name="VersionLabel" type="Label" parent="Background/Content" unique_id=159594911]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5372549, 0.59607846, 0.6901961, 1)
+theme_override_font_sizes/font_size = 48
+text = "多媒體概論 計畫"
+horizontal_alignment = 1
+vertical_alignment = 1
