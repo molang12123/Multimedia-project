@@ -7,11 +7,16 @@
 右上角暫停按鈕的區域（`UI_RESERVED`）不算軌道點擊。
 
 ## 判定
-- 點擊：±50 ms Perfect、±120 ms Good，超過算 Miss。
-- 長按：按下時判定時間，按到尾端算完成；提早超過 150ms 放開算 Miss。
-- 滑動：按下時判定時間，手指上下移動 40px 確認方向（不看距離、角度）。方向錯、沒滑就放開、逾時沒滑都算 Miss。
-- 暫停時正在按的長按，恢復後會在尾端自動完成（暫停中放開手指的事件收不到）。
-- 分數滿分 1,000,000，Good 算 60%。
+- 點擊：±80 ms Perfect、±160 ms Good，超過算 Miss。
+- 長按：頭尾各判定一次，範圍和點擊一樣。按下開頭判定一次；放開時以結尾時間再判定一次。
+  - 比結尾早超過 160 ms 放開：結尾算 Miss，開頭的判定保留。
+  - 到結尾後超過 160 ms 還沒放開：結尾自動算 Good（照顧新手）。
+  - 開頭沒按到：頭尾都算 Miss。
+  - 綠條末端的圓形是放開的位置。
+- 滑動：按下時判定時間（範圍和點擊一樣），手指上下移動 40px 確認方向（不看距離、角度）。方向錯、沒滑就放開、逾時沒滑都算 Miss。
+- 暫停時正在按的長按，恢復後結尾自動算 Good（暫停中放開手指的事件收不到）。
+- 分數滿分 1,000,000，平均分給每個判定（一個長按算兩個判定）。Perfect 拿全部、Good 拿 60%、Miss 為 0。音符數量不影響滿分。
+- 結算的 `total_notes` 是判定總數（長按算兩個）。
 
 ## 暫停頁與設定
 暫停頁有：繼續、重新開始、返回主選單、音樂音量、打擊音效音量、音符速度（0.5x–2.0x）。
@@ -56,7 +61,7 @@ python tools/make_chart.py audio/xxx.mp3 --id xxx --title "曲名" \
 依拍點排音符；challenge 另外加入有明顯起拍的八分音符。偵測不到拍子的音檔可用 `--grid 120:2.0`（BPM:第一拍秒數）。產生的只是起點，需要玩過後手動修。
 
 ## 對外介面（照 docs/interfaces.md）
-- `scenes/rhythm/rhythm_playfield.tscn` 實作 `RhythmPort`。`note_judged` 的 result 除了 v1 的 4 個鍵，另附 `combo`、`lane`、`note_type`（給 UI 用）。`try_hit()` 判定兩軌中最早的音符。
+- `scenes/rhythm/rhythm_playfield.tscn` 實作 `RhythmPort`。`note_judged` 的 result 除了 v1 的 4 個鍵，另附 `combo`、`lane`、`note_type`、`part`（`head`，或長按放開時為 `tail`；給 UI 用）。`try_hit()` 判定兩軌中最早的音符。
 - 時間：只用 `AudioManager.get_song_time()`；歌曲從 -1 秒開始（前奏留白），音樂在 `audio.offset` 開始播放。
 
 ---
