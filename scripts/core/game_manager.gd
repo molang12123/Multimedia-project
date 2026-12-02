@@ -157,4 +157,4 @@ func open_settings() -> void:
 
 
 func open_free_play() -> void:
-	_switch_to(GameState.Flow.FREE_PLAY, SIMPLE_SCENE)
+	_switch_to(GameState.Flow.FREE_PLAY, "res://scenes/free_play/free_play.tscn")
