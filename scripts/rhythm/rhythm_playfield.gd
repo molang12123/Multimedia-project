@@ -16,11 +16,13 @@ const VIDEO_RECT := Rect2(320, 20, 640, 360)             # MV in the middle
 const UI_RESERVED := Rect2(1150, 0, 130, 120)            # pause button: touches here are not hits
 
 # ---- timing / scoring --------------------------------------------------------------
-const PERFECT_WINDOW := 0.050     # +-50 ms
-const GOOD_WINDOW := 0.120        # +-120 ms, later than this = Miss
+const PERFECT_WINDOW := 0.080     # +-80 ms
+const GOOD_WINDOW := 0.160        # +-160 ms, later than this = Miss
 const GOOD_WEIGHT := 0.6          # Good counts as 60% of a Perfect for score
 const MAX_SCORE := 1000000
-const HOLD_RELEASE_TOLERANCE := 0.15   # releasing a hold this early still completes it
+## Holds are judged twice: press at the head, release at the tail (same windows as a tap).
+## Releasing earlier than the tail's Good window = tail Miss. Still holding after the
+## tail's Good window = tail auto Good (friendly to new players).
 const SWIPE_PX := 40.0            # vertical finger travel that counts as a swipe
 const SWIPE_TIMEOUT := 0.35       # extra seconds a pressed swipe note waits for its swipe
 
@@ -35,6 +37,7 @@ const KEY_SWIPE_DOWN := {KEY_D: 0, KEY_K: 1}
 var _song_id := ""
 var _difficulty := "normal"
 var _notes: Array = []            # parsed chart notes: {t, lane, kind, len, dir}
+var _total_judgements := 0        # taps + swipes + 2 per hold (head + tail)
 var _lane_len := 1.0
 var _travel_dirs: Array = []
 var _next_index := 0
@@ -128,7 +131,7 @@ func pause_rhythm() -> void:
 	if _video != null:
 		_video.paused = true
 	# Fingers may be lifted while paused, and that release is never delivered.
-	# Forget who is holding what: holds in progress finish on their own at the tail,
+	# Forget who is holding what: holds in progress get the tail auto Good,
 	# swipe notes waiting for a swipe can be pressed again.
 	_holds.clear()
 	_swipes.clear()
@@ -157,20 +160,26 @@ func try_hit(song_time: float) -> Dictionary:
 	var delta: float = song_time - GameSettings.input_offset - best.hit_time
 	if delta < -GOOD_WINDOW:
 		return {"judgement": "NONE"}
+	if best.kind == "hold":
+		return _hit_hold_head(-1, best, delta)   # tail auto Good if nobody releases it
 	return _judge_note(best, delta)
 
 
 func finalize_rhythm() -> void:
 	if not _running or _finished:
 		return
-	# holds still pressed at the end count as completed; everything else left is a Miss
+	# holds still pressed at the end: tail auto Good; everything else left is a Miss
 	for n in _active.duplicate():
 		if n.holding:
-			_judge_note(n, n.head_delta)
+			_judge_tail(n, GOOD_WINDOW)
 		elif not n.missed:
 			_fail_note(n)
 	while _next_index < _notes.size():
-		_register("miss", 0.0, _notes[_next_index])
+		var d: Dictionary = _notes[_next_index]
+		var info := {"t": d["t"], "lane": d["lane"], "kind": d["kind"]}
+		_register("miss", 0.0, info)
+		if d["kind"] == "hold":
+			_register("miss", 0.0, info, "tail")
 		_next_index += 1
 	_finished = true
 	_running = false
@@ -185,7 +194,7 @@ func finalize_rhythm() -> void:
 		"perfect": _counts["perfect"],
 		"good": _counts["good"],
 		"miss": _counts["miss"],
-		"total_notes": _notes.size(),
+		"total_notes": _total_judgements,    # judgements: a hold counts twice
 		"completed": true,
 	})
 
@@ -216,8 +225,8 @@ func _process(delta: float) -> void:
 	# 2) position every note from song time, resolve holds / misses, clean up
 	for n: RhythmNote in _active.duplicate():
 		n.place(t, JUDGE[n.lane], speed, _lane_len)
-		if n.holding and t >= n.tail_time():
-			_judge_note(n, n.head_delta)               # held until the end
+		if n.holding and t - GameSettings.input_offset - n.tail_time() > GOOD_WINDOW:
+			_judge_tail(n, GOOD_WINDOW)                # never released: tail auto Good
 			continue
 		if not n.missed:
 			var late: float = t - GameSettings.input_offset - n.hit_time
@@ -291,10 +300,7 @@ func _press(id: int, lane: int, t: float) -> void:
 		"tap":
 			_judge_note(n, delta)
 		"hold":
-			n.holding = true          # judged when the hold ends
-			n.head_delta = delta
-			_holds[id] = n
-			AudioManager.play_sfx("hit")
+			_hit_hold_head(id, n, delta)
 		"swipe":
 			n.swipe_pending = true    # timing is taken now, direction is checked on the swipe
 			n.head_delta = delta
@@ -306,10 +312,11 @@ func _release(id: int, t: float) -> void:
 	if _holds.has(id):
 		var n: RhythmNote = _holds[id]
 		_holds.erase(id)
-		if t - GameSettings.input_offset >= n.tail_time() - HOLD_RELEASE_TOLERANCE:
-			_judge_note(n, n.head_delta)
+		var tail_delta: float = t - GameSettings.input_offset - n.tail_time()
+		if tail_delta < -GOOD_WINDOW:
+			_fail_tail(n)             # let go too early: tail Miss, head keeps its judgement
 		else:
-			_fail_note(n)             # let go too early
+			_judge_tail(n, tail_delta)
 	if _swipes.has(id):
 		var s: RhythmNote = _swipes[id]
 		_swipes.erase(id)
@@ -362,14 +369,40 @@ func _judge_note(n: RhythmNote, delta: float) -> Dictionary:
 	return _register(judgement, delta, _note_info(n))
 
 
+## Head of a hold pressed in time: judge it now like a tap, keep the note for its tail.
+func _hit_hold_head(id: int, n: RhythmNote, delta: float) -> Dictionary:
+	n.holding = true
+	n.head_delta = delta
+	if id != -1:
+		_holds[id] = n
+	AudioManager.play_sfx("hit")
+	return _register("perfect" if absf(delta) <= PERFECT_WINDOW else "good", delta, _note_info(n))
+
+
+## Tail of a hold released (or auto-completed) with timing error `delta` (s).
+func _judge_tail(n: RhythmNote, delta: float) -> void:
+	_forget(n)
+	_active.erase(n)
+	n.queue_free()
+	AudioManager.play_sfx("hit")
+	_register("perfect" if absf(delta) <= PERFECT_WINDOW else "good", delta, _note_info(n), "tail")
+
+
+## Tail of a hold released too early.
+func _fail_tail(n: RhythmNote) -> void:
+	_forget(n)
+	_active.erase(n)
+	n.queue_free()                    # a broken hold disappears right away
+	_register("miss", 0.0, _note_info(n), "tail")
+
+
+## Note never hit in time (or swiped wrong). A missed hold head also loses its tail.
 func _fail_note(n: RhythmNote) -> void:
 	_forget(n)
-	var was_holding := n.holding
 	n.mark_missed()
 	_register("miss", 0.0, _note_info(n))
-	if was_holding:                   # a broken hold disappears right away
-		_active.erase(n)
-		n.queue_free()
+	if n.kind == "hold":
+		_register("miss", 0.0, _note_info(n), "tail")
 
 
 func _forget(n: RhythmNote) -> void:
@@ -382,17 +415,17 @@ func _forget(n: RhythmNote) -> void:
 
 
 func _note_info(n: RhythmNote) -> Dictionary:
-	return {"t": n.hit_time, "lane": n.lane, "kind": n.kind}
+	return {"t": n.hit_time, "lane": n.lane, "kind": n.kind, "len": n.hold_len}
 
 
-func _register(judgement: String, delta: float, note: Dictionary) -> Dictionary:
+func _register(judgement: String, delta: float, note: Dictionary, part: String = "head") -> Dictionary:
 	_counts[judgement] += 1
 	if judgement == "miss":
 		_combo = 0
 	else:
 		_combo += 1
 		_max_combo = maxi(_max_combo, _combo)
-	var total := maxi(_notes.size(), 1)
+	var total := maxi(_total_judgements, 1)
 	var raw: float = _counts["perfect"] + _counts["good"] * GOOD_WEIGHT
 	var new_score := roundi(MAX_SCORE * raw / total)
 	var score_delta := new_score - _score
@@ -400,13 +433,14 @@ func _register(judgement: String, delta: float, note: Dictionary) -> Dictionary:
 
 	var result := {
 		"judgement": judgement.to_upper(),       # PERFECT / GOOD / MISS
-		"time_sec": float(note["t"]),
+		"time_sec": float(note["t"]) + (float(note.get("len", 0.0)) if part == "tail" else 0.0),
 		"delta_sec": delta,
 		"score_delta": score_delta,
 		# extensions beyond interface v1 (UI may use them):
 		"combo": _combo,
 		"lane": int(note["lane"]),
 		"note_type": str(note["kind"]),
+		"part": part,                            # "head", or "tail" for a hold release
 	}
 	score_changed.emit(_score)
 	note_judged.emit(result)
@@ -462,6 +496,9 @@ func _parse_notes(raw: Array) -> void:
 				n["dir"] = "down" if str(e.get("direction", "up")) == "down" else "up"
 		_notes.append(n)
 	_notes.sort_custom(func(a, b): return a["t"] < b["t"])
+	_total_judgements = 0
+	for n in _notes:
+		_total_judgements += 2 if n["kind"] == "hold" else 1
 
 
 func _setup_video(chart: Dictionary) -> void:

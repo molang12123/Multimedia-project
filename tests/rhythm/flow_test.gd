@@ -2,7 +2,8 @@ extends Node
 ## End-to-end flow test for B's rhythm core inside A's architecture, with the real
 ## AudioManager. Runs as a normal scene so autoloads are available:
 ##   godot --headless --path . res://tests/rhythm/flow_test.tscn
-## (MODE=bad makes the bot fail 4 notes on purpose.) Exit code 0 = all checks passed.
+## (MODE=bad makes the bot fail 4 judgements on purpose: a tap, a hold tail released early,
+##  a wrong swipe and a swipe lifted without swiping. MODE=lazy never releases holds.) Exit code 0 = all checks passed.
 ## Mouse / pause-button checks only run with a display (normal window or xvfb-run).
 ##
 ## Covers: select song -> play with a bot -> ESC pause (time frozen, overlay visible,
@@ -96,9 +97,11 @@ func _process(delta: float) -> void:
 				var r: Dictionary = GameState.current_result
 				print("RESULT ", JSON.stringify(r))
 				var expect_miss := 4 if mode == "bad" else 0
-				check(int(r.get("total_notes", 0)) == 157, "all 157 notes counted")
+				check(int(r.get("total_notes", 0)) == 161, "157 notes (4 holds count twice) = 161 judgements")
 				check(int(r.get("miss", -1)) == expect_miss, "miss count %d (expected %d)" % [int(r.get("miss", -1)), expect_miss])
 				check(int(r["perfect"]) + int(r["good"]) + int(r["miss"]) == int(r["total_notes"]), "judgements add up")
+				if mode == "lazy":
+					check(int(r["good"]) >= 4, "holds never released -> 4 tails auto Good (good=%d)" % int(r["good"]))
 				step = "restart_from_results"
 				wall = 0.0
 		"restart_from_results":
@@ -236,6 +239,8 @@ func _bot() -> void:
 					seen[id] = true
 					playfield._press(fid, n.lane, t)
 				elif n.holding:
+					if mode == "lazy":
+						continue                       # never lets go: tail should auto Good
 					var early: bool = mode == "bad" and did["hold"] == 0
 					if t >= n.tail_time() - (0.45 if early else 0.02):
 						if early:
