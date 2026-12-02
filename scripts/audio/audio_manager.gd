@@ -195,10 +195,12 @@ func _process(_delta: float) -> void:
 	var audio_time := pos + AudioServer.get_time_since_last_mix() \
 		- AudioServer.get_output_latency() + _audio_offset
 	var measured := audio_time - _sys_time()
-	if not _synced:
-		_bias = measured
+	if not _synced and _start_time < 0.0:
+		_bias = measured              # first sync of a fresh song: snap (still in the lead-in)
 		_synced = true
 	else:
+		# after a resume, or any later frame: blend in, so song time never steps backwards
+		_synced = true
 		_bias = lerpf(_bias, measured, 0.05)
 
 
