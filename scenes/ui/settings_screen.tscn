@@ -1,0 +1,93 @@
+[gd_scene format=3 uid="uid://54sv1rph1701"]
+
+[ext_resource type="Script" uid="uid://cgig1jfrsijgn" path="res://scripts/ui/settings_screen.gd" id="1_5op3j"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_b8iwy"]
+bg_color = Color(0.22352941, 0.4862745, 0.76862746, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[node name="SettingsScreen" type="Control" unique_id=89639535]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_5op3j")
+
+[node name="Background" type="ColorRect" parent="." unique_id=328434882]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0627451, 0.09411765, 0.15294118, 1)
+
+[node name="CenterContainer" type="CenterContainer" parent="Background" unique_id=649861900]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Background/CenterContainer" unique_id=1945414113]
+custom_minimum_size = Vector2(520, 500)
+layout_mode = 2
+
+[node name="Content" type="VBoxContainer" parent="Background/CenterContainer/Panel" unique_id=1606885520]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Title" type="Label" parent="Background/CenterContainer/Panel/Content" unique_id=443454766]
+layout_mode = 2
+theme_override_font_sizes/font_size = 96
+text = "遊戲設定"
+
+[node name="MusicContainer" type="VBoxContainer" parent="Background/CenterContainer/Panel/Content" unique_id=1816346277]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="MusicLabel" type="Label" parent="Background/CenterContainer/Panel/Content/MusicContainer" unique_id=1967866670]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5529412, 0.78431374, 1, 1)
+theme_override_font_sizes/font_size = 48
+text = "音樂音量"
+
+[node name="MusicSlider" type="HSlider" parent="Background/CenterContainer/Panel/Content/MusicContainer" unique_id=1643195792]
+custom_minimum_size = Vector2(400, 30)
+layout_mode = 2
+
+[node name="MusicValue" type="Label" parent="Background/CenterContainer/Panel/Content" unique_id=965549373]
+layout_mode = 2
+theme_override_font_sizes/font_size = 48
+text = "100%"
+
+[node name="SFXContainer" type="VBoxContainer" parent="Background/CenterContainer/Panel/Content" unique_id=1335666681]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="SFXLabel" type="Label" parent="Background/CenterContainer/Panel/Content/SFXContainer" unique_id=1022275567]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5529412, 0.78431374, 1, 1)
+theme_override_font_sizes/font_size = 48
+text = "音效音量"
+
+[node name="SFXSlider" type="HSlider" parent="Background/CenterContainer/Panel/Content/SFXContainer" unique_id=44766256]
+custom_minimum_size = Vector2(400, 30)
+layout_mode = 2
+
+[node name="SFXValue" type="Label" parent="Background/CenterContainer/Panel/Content" unique_id=405512574]
+layout_mode = 2
+theme_override_font_sizes/font_size = 48
+text = "100%"
+
+[node name="BackButton" type="Button" parent="Background/CenterContainer/Panel/Content" unique_id=437430535]
+layout_mode = 2
+theme_override_font_sizes/font_size = 67
+theme_override_styles/normal = SubResource("StyleBoxFlat_b8iwy")
+text = "離開"

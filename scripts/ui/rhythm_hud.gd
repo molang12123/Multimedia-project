@@ -27,10 +27,10 @@ func _ready() -> void:
 	_judge_label = _make_label(Rect2(0, 448, W, 140), 52, HORIZONTAL_ALIGNMENT_CENTER)
 
 	_pause_button = Button.new()
-	_pause_button.text = "II"
+	_pause_button.text = "暫停"
 	_pause_button.position = Vector2(W - 96, 16)
 	_pause_button.size = Vector2(80, 80)
-	_pause_button.add_theme_font_size_override("font_size", 36)
+	_pause_button.add_theme_font_size_override("font_size", 24)
 	_pause_button.focus_mode = Control.FOCUS_NONE     # Space/Enter must not trigger it
 	_pause_button.pressed.connect(_request_pause)
 	add_child(_pause_button)
@@ -78,7 +78,7 @@ func show_judgement(result: Dictionary) -> void:
 		return
 	var combo := int(result.get("combo", 0))
 	_combo_label.text = "%d combo" % combo if combo > 1 else ""
-	var text := j
+	var text := str({"PERFECT": "完美", "GOOD": "很棒", "MISS": "加油"}.get(j, j))
 	if j != "MISS":
 		text += "\n%+d ms" % roundi(float(result.get("delta_sec", 0.0)) * 1000.0)
 	var colors := {"PERFECT": Color(1, 0.9, 0.3), "GOOD": Color(0.5, 1, 0.6), "MISS": Color(1, 0.4, 0.4)}
