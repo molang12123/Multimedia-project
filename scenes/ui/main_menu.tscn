@@ -51,13 +51,11 @@ color = Color(0.08235294, 0.105882354, 0.16862746, 1)
 [node name="Content" type="VBoxContainer" parent="Background" unique_id=1746751638]
 layout_mode = 1
 anchors_preset = 15
-offset_left = 240.0
-offset_right = -240.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 12
 alignment = 1
 
 [node name="Title" type="Label" parent="Background/Content" unique_id=2092528414]
@@ -70,7 +68,7 @@ vertical_alignment = 1
 [node name="Subtitle" type="Label" parent="Background/Content" unique_id=76874865]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5529412, 0.78431374, 1, 1)
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 31
 text = "銀齡節奏"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -79,37 +77,37 @@ vertical_alignment = 1
 layout_mode = 2
 
 [node name="StartButton" type="Button" parent="Background/Content" unique_id=696279811]
-custom_minimum_size = Vector2(0, 80)
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 44
 theme_override_styles/normal = SubResource("StyleBoxFlat_rhts7")
 text = "開始遊戲"
 
 [node name="FreePlayButton" type="Button" parent="Background/Content" unique_id=83672924]
-custom_minimum_size = Vector2(0, 80)
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 44
 theme_override_styles/normal = SubResource("StyleBoxFlat_7vrkn")
 text = "自由遊玩"
 
 [node name="TutorialButton" type="Button" parent="Background/Content" unique_id=1107471894]
-custom_minimum_size = Vector2(0, 80)
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 44
 theme_override_styles/normal = SubResource("StyleBoxFlat_fu7sn")
 text = "遊戲教學"
 
 [node name="SettingsButton" type="Button" parent="Background/Content" unique_id=1033114173]
-custom_minimum_size = Vector2(0, 80)
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 44
 theme_override_styles/normal = SubResource("StyleBoxFlat_jix8l")
 text = "遊戲設定"
 
 [node name="VersionLabel" type="Label" parent="Background/Content" unique_id=159594911]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5372549, 0.59607846, 0.6901961, 1)
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 31
 text = "多媒體概論 計畫"
 horizontal_alignment = 1
 vertical_alignment = 1

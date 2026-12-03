@@ -45,11 +45,6 @@ corner_radius_bottom_left = 12
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0txi2"]
 bg_color = Color(0.22352941, 0.4862745, 0.76862746, 1)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(0.6509804, 0.89411765, 0.9490196, 1)
 corner_radius_top_left = 12
 corner_radius_top_right = 12
 corner_radius_bottom_right = 12
@@ -76,123 +71,96 @@ color = Color(0.0627451, 0.09411765, 0.15294118, 1)
 [node name="Content" type="VBoxContainer" parent="Background" unique_id=1612406837]
 layout_mode = 1
 anchors_preset = 15
-offset_left = 64.0
-offset_top = 28.0
-offset_right = -64.0
-offset_bottom = -28.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 12
 alignment = 1
 
 [node name="Header" type="HBoxContainer" parent="Background/Content" unique_id=1366909719]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 12
 
 [node name="BackButton" type="Button" parent="Background/Content/Header" unique_id=462374768]
-custom_minimum_size = Vector2(208, 76)
+custom_minimum_size = Vector2(200, 68)
 layout_mode = 2
-theme_override_font_sizes/font_size = 30
-theme_override_styles/normal = SubResource("StyleBoxFlat_b8iwy")
-text = "返回"
+theme_override_font_sizes/font_size = 44
+theme_override_styles/normal = SubResource("StyleBoxFlat_edrk6")
+text = "離開"
 
 [node name="Title" type="Label" parent="Background/Content/Header" unique_id=740088542]
-custom_minimum_size = Vector2(0, 60)
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
-size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.5529412, 0.78431374, 1, 1)
-theme_override_font_sizes/font_size = 44
+theme_override_font_sizes/font_size = 31
 text = "選擇歌曲"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="GuideLabel" type="Label" parent="Background/Content"]
-custom_minimum_size = Vector2(0, 64)
-layout_mode = 2
-theme_override_font_sizes/font_size = 28
-text = "選擇一首您喜歡的歌曲吧！"
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
-
 [node name="SongList" type="VBoxContainer" parent="Background/Content" unique_id=306714956]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 12
 
 [node name="SongButton1" type="Button" parent="Background/Content/SongList" unique_id=1133231306]
-toggle_mode = true
-custom_minimum_size = Vector2(0, 72)
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 44
 theme_override_styles/normal = SubResource("StyleBoxFlat_b8iwy")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_0txi2")
 text = "Song 01"
 
 [node name="SongButton2" type="Button" parent="Background/Content/SongList" unique_id=1825056306]
-toggle_mode = true
-custom_minimum_size = Vector2(0, 72)
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 44
 theme_override_styles/normal = SubResource("StyleBoxFlat_xes47")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_0txi2")
 text = "Song 02"
 
 [node name="SongButton3" type="Button" parent="Background/Content/SongList" unique_id=431581721]
-toggle_mode = true
-custom_minimum_size = Vector2(0, 72)
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 44
 theme_override_styles/normal = SubResource("StyleBoxFlat_4som1")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_0txi2")
 text = "Song 03"
 
 [node name="DifficultyTitle" type="Label" parent="Background/Content" unique_id=2009422115]
-custom_minimum_size = Vector2(0, 48)
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5529412, 0.78431374, 1, 1)
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 31
 text = "遊戲難度"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="DifficultyContainer" type="HBoxContainer" parent="Background/Content" unique_id=2056790271]
-custom_minimum_size = Vector2(0, 72)
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 12
 alignment = 1
 
 [node name="EasyButton" type="Button" parent="Background/Content/DifficultyContainer" unique_id=805588261]
-toggle_mode = true
-custom_minimum_size = Vector2(220, 72)
+custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 44
 theme_override_styles/normal = SubResource("StyleBoxFlat_i544o")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_0txi2")
 text = "簡單"
 
 [node name="NormalButton" type="Button" parent="Background/Content/DifficultyContainer" unique_id=840206272]
-toggle_mode = true
-custom_minimum_size = Vector2(220, 72)
+custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 44
 theme_override_styles/normal = SubResource("StyleBoxFlat_pjws3")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_0txi2")
 text = "普通"
 
 [node name="ChallengeButton" type="Button" parent="Background/Content/DifficultyContainer" unique_id=855350197]
-toggle_mode = true
-custom_minimum_size = Vector2(220, 72)
+custom_minimum_size = Vector2(200, 68)
 layout_mode = 2
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 44
 theme_override_styles/normal = SubResource("StyleBoxFlat_11ntj")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_0txi2")
 text = "挑戰"
 
 [node name="ConfirmButton" type="Button" parent="Background/Content" unique_id=1410643203]
-custom_minimum_size = Vector2(0, 80)
 layout_mode = 2
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 44
 theme_override_styles/normal = SubResource("StyleBoxFlat_0txi2")
 text = "開始遊玩"

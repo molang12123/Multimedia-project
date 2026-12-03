@@ -30,8 +30,5 @@ func set_music_volume(_value: float) -> void:
 func set_sfx_volume(_value: float) -> void:
 	pass
 
-func set_ui_sfx_volume(_value: float) -> void:
-	pass
-
 func play_sfx(_sound_id: String) -> void:
 	pass

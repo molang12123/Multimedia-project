@@ -43,8 +43,8 @@ C 只 emit Signal，不直接修改 GameState.current_state，也不直接调用
 - `get_song_time() -> float`
 - `load_chart(song_id: String, difficulty: String) -> Dictionary`
 - `get_song_catalog() -> Array`，每首歌至少有 `id`、`title`
-- `set_music_volume(value: float) -> void`；`set_sfx_volume(value: float) -> void`；`set_ui_sfx_volume(value: float) -> void`（范围 0.0–1.0）
-- `play_sfx(sound_id: String) -> void`（支援 `hit` 及 UI 按鍵 `button`）
+- `set_music_volume(value: float) -> void`；`set_sfx_volume(value: float) -> void`（范围 0.0–1.0）
+- `play_sfx(sound_id: String) -> void`
 - `song_finished()` Signal：仅自然播放结束才触发，不因 stop_music 触发
 
 暂停时歌曲时间必须冻结，恢复后从原位置继续；不允许突然归零或重复发 song_finished。

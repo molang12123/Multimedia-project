@@ -2,22 +2,6 @@
 
 [ext_resource type="Script" uid="uid://cgig1jfrsijgn" path="res://scripts/ui/settings_screen.gd" id="1_5op3j"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-bg_color = Color(0.105882354, 0.14901961, 0.22352941, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.22352941, 0.4862745, 0.76862746, 1)
-corner_radius_top_left = 18
-corner_radius_top_right = 18
-corner_radius_bottom_right = 18
-corner_radius_bottom_left = 18
-content_margin_left = 28.0
-content_margin_top = 24.0
-content_margin_right = 28.0
-content_margin_bottom = 24.0
-
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_b8iwy"]
 bg_color = Color(0.22352941, 0.4862745, 0.76862746, 1)
 corner_radius_top_left = 12
@@ -52,131 +36,58 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Panel" type="PanelContainer" parent="Background/CenterContainer" unique_id=1945414113]
-custom_minimum_size = Vector2(1180, 684)
+custom_minimum_size = Vector2(520, 500)
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
 [node name="Content" type="VBoxContainer" parent="Background/CenterContainer/Panel" unique_id=1606885520]
 layout_mode = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 24
 
 [node name="Title" type="Label" parent="Background/CenterContainer/Panel/Content" unique_id=443454766]
 layout_mode = 2
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 96
 text = "遊戲設定"
-horizontal_alignment = 1
-
-[node name="QuickAccess" type="HBoxContainer" parent="Background/CenterContainer/Panel/Content"]
-custom_minimum_size = Vector2(0, 64)
-layout_mode = 2
-theme_override_constants/separation = 16
-
-[node name="SeniorModeLabel" type="Label" parent="Background/CenterContainer/Panel/Content/QuickAccess"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 30
-text = "長者友善模式"
-vertical_alignment = 1
-
-[node name="SeniorModeToggle" type="CheckButton" parent="Background/CenterContainer/Panel/Content/QuickAccess"]
-custom_minimum_size = Vector2(280, 64)
-layout_mode = 2
-theme_override_font_sizes/font_size = 28
-text = "關閉"
-
-[node name="Workspace" type="HBoxContainer" parent="Background/CenterContainer/Panel/Content"]
-custom_minimum_size = Vector2(0, 160)
-layout_mode = 2
-size_flags_vertical = 3
-theme_override_constants/separation = 16
-
-[node name="CategoryPanel" type="PanelContainer" parent="Background/CenterContainer/Panel/Content/Workspace"]
-custom_minimum_size = Vector2(260, 0)
-layout_mode = 2
-
-[node name="CategoryRow" type="VBoxContainer" parent="Background/CenterContainer/Panel/Content/Workspace/CategoryPanel"]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-theme_override_constants/separation = 8
-
-[node name="RightContent" type="VBoxContainer" parent="Background/CenterContainer/Panel/Content/Workspace"]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-theme_override_constants/separation = 8
-
-[node name="PageTitle" type="Label" parent="Background/CenterContainer/Panel/Content/Workspace/RightContent"]
-custom_minimum_size = Vector2(0, 42)
-layout_mode = 2
-theme_override_font_sizes/font_size = 32
-
-[node name="PageDescription" type="Label" parent="Background/CenterContainer/Panel/Content/Workspace/RightContent"]
-custom_minimum_size = Vector2(0, 44)
-layout_mode = 2
-theme_override_font_sizes/font_size = 24
-autowrap_mode = 3
-
-[node name="PageScroll" type="ScrollContainer" parent="Background/CenterContainer/Panel/Content/Workspace/RightContent"]
-custom_minimum_size = Vector2(0, 160)
-layout_mode = 2
-size_flags_vertical = 3
-horizontal_scroll_mode = 0
-
-[node name="PageContent" type="VBoxContainer" parent="Background/CenterContainer/Panel/Content/Workspace/RightContent/PageScroll"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 12
 
 [node name="MusicContainer" type="VBoxContainer" parent="Background/CenterContainer/Panel/Content" unique_id=1816346277]
-visible = false
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 24
 
 [node name="MusicLabel" type="Label" parent="Background/CenterContainer/Panel/Content/MusicContainer" unique_id=1967866670]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5529412, 0.78431374, 1, 1)
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 48
 text = "音樂音量"
 
 [node name="MusicSlider" type="HSlider" parent="Background/CenterContainer/Panel/Content/MusicContainer" unique_id=1643195792]
-custom_minimum_size = Vector2(600, 64)
+custom_minimum_size = Vector2(400, 30)
 layout_mode = 2
 
 [node name="MusicValue" type="Label" parent="Background/CenterContainer/Panel/Content" unique_id=965549373]
-visible = false
-custom_minimum_size = Vector2(0, 38)
 layout_mode = 2
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 48
 text = "100%"
-horizontal_alignment = 2
 
 [node name="SFXContainer" type="VBoxContainer" parent="Background/CenterContainer/Panel/Content" unique_id=1335666681]
-visible = false
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 24
 
 [node name="SFXLabel" type="Label" parent="Background/CenterContainer/Panel/Content/SFXContainer" unique_id=1022275567]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5529412, 0.78431374, 1, 1)
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 48
 text = "音效音量"
 
 [node name="SFXSlider" type="HSlider" parent="Background/CenterContainer/Panel/Content/SFXContainer" unique_id=44766256]
-custom_minimum_size = Vector2(600, 64)
+custom_minimum_size = Vector2(400, 30)
 layout_mode = 2
 
 [node name="SFXValue" type="Label" parent="Background/CenterContainer/Panel/Content" unique_id=405512574]
-visible = false
-custom_minimum_size = Vector2(0, 38)
 layout_mode = 2
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 48
 text = "100%"
-horizontal_alignment = 2
 
 [node name="BackButton" type="Button" parent="Background/CenterContainer/Panel/Content" unique_id=437430535]
-custom_minimum_size = Vector2(0, 76)
 layout_mode = 2
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 67
 theme_override_styles/normal = SubResource("StyleBoxFlat_b8iwy")
 text = "離開"

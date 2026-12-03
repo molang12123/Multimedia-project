@@ -82,13 +82,6 @@ func open_menu() -> void:
 func open_song_select() -> void:
 	if _changing_scene:
 		return
-	if GameState.current_state == GameState.Flow.PAUSED:
-		if not _switch_to(GameState.Flow.SONG_SELECT, SONG_SCENE):
-			return
-		get_tree().paused = false
-		AudioManager.stop_music()
-		GameState.clear_run()
-		return
 	if GameState.current_state == GameState.Flow.RESULTS:
 		GameState.clear_run()
 	_switch_to(GameState.Flow.SONG_SELECT, SONG_SCENE)
