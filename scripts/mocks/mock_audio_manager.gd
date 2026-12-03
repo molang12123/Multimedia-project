@@ -14,6 +14,7 @@ var _paused := false
 var _finished := false
 var _music_volume := 1.0
 var _sfx_volume := 1.0
+var _ui_sfx_volume := 1.0
 
 
 func _process(delta: float) -> void:
@@ -94,6 +95,8 @@ func set_music_volume(value: float) -> void:
 func set_sfx_volume(value: float) -> void:
 	_sfx_volume = clampf(value, 0.0, 1.0)
 
+func set_ui_sfx_volume(value: float) -> void:
+	_ui_sfx_volume = clampf(value, 0.0, 1.0)
 
 func play_sfx(_sound_id: String) -> void:
 	pass

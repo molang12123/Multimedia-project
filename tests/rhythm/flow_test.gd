@@ -97,11 +97,15 @@ func _process(delta: float) -> void:
 				var r: Dictionary = GameState.current_result
 				print("RESULT ", JSON.stringify(r))
 				var expect_miss := 4 if mode == "bad" else 0
-				check(int(r.get("total_notes", 0)) == 161, "157 notes (4 holds count twice) = 161 judgements")
+				var chart := AudioManager.load_chart(SONG, DIFF)
+				var expected := 0
+				for note in chart.get("notes", []):
+					expected += 2 if note.get("type", "tap") == "hold" else 1
+				check(int(r.get("total_notes", 0)) == expected, "chart judgement count")
 				check(int(r.get("miss", -1)) == expect_miss, "miss count %d (expected %d)" % [int(r.get("miss", -1)), expect_miss])
 				check(int(r["perfect"]) + int(r["good"]) + int(r["miss"]) == int(r["total_notes"]), "judgements add up")
 				if mode == "lazy":
-					check(int(r["good"]) >= 4, "holds never released -> 4 tails auto Good (good=%d)" % int(r["good"]))
+					check(int(r["good"]) >= 19, "holds never released -> tails auto Good (good=%d)" % int(r["good"]))
 				step = "restart_from_results"
 				wall = 0.0
 		"restart_from_results":

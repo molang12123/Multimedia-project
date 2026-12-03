@@ -12,7 +12,7 @@ const ALLOWED := {
 	Flow.MENU: [Flow.SONG_SELECT, Flow.TUTORIAL, Flow.SETTINGS, Flow.FREE_PLAY],
 	Flow.SONG_SELECT: [Flow.MENU, Flow.PLAYING],
 	Flow.PLAYING: [Flow.PAUSED, Flow.RESULTS, Flow.MENU],
-	Flow.PAUSED: [Flow.PLAYING, Flow.MENU],
+	Flow.PAUSED: [Flow.PLAYING, Flow.SONG_SELECT, Flow.MENU],
 	Flow.RESULTS: [Flow.PLAYING, Flow.SONG_SELECT, Flow.MENU],
 	Flow.TUTORIAL: [Flow.MENU],
 	Flow.SETTINGS: [Flow.MENU],
