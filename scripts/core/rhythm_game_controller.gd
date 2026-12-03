@@ -19,6 +19,7 @@ func _ready() -> void:
 	pause_overlay.resume_requested.connect(GameManager.resume_game)
 	pause_overlay.restart_requested.connect(GameManager.restart_game)
 	pause_overlay.menu_requested.connect(GameManager.open_menu)
+	pause_overlay.song_select_requested.connect(GameManager.open_song_select)
 	call_deferred("_start_round")
 
 

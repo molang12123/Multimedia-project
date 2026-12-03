@@ -1,934 +1,215 @@
-# C 模組 — UI/UX 開發文件
+# 銀齡節奏（Silver Rhythm）
 
-> 專案：Multimedia-project<br>
-> Repository：https://github.com/molang12123/Multimedia-project<br>
-> 負責模組：C — UI/UX<br>
-> 開發引擎：Godot 4.x<br>
-> 腳本語言：GDScript<br>
-> 畫面設計方向：深色背景、藍色強調、簡潔且具有節奏遊戲風格
+![Silver Rhythm 遊戲圖示](icon.svg)
 
----
+Silver Rhythm 是以音樂節奏遊玩為核心的 Godot 遊戲專案，提供歌曲選擇、節奏挑戰、自由演奏，以及可個人化的長者友善介面。遊戲支援桌面滑鼠與鍵盤操作，並包含手機觸控介面。
 
-## 1. 模組負責範圍
+> 本說明依目前 `main` 分支及工作目錄中實際存在的場景、程式與素材整理。Android 裝置、匯出權限及實際觸控手感仍需以實機驗收。
 
-C 模組負責整個節奏遊戲的使用者介面（UI）與使用者體驗（UX）。
+## 專案目標與設計理念
 
-主要工作包括：
+- 以 1280 × 720 橫向畫面為主要 UI 設計尺寸。
+- 提供清楚的操作提示、大字體選項、足夠的觸控區域及高對比主題。
+- 讓玩家自行設定字體、配色、動畫、音量、角色引導與震動回饋。
+- 保持遊戲流程、節奏判定、音訊播放及 UI 呈現分層，避免設定畫面直接管理節奏核心。
 
-1. 主選單（MainMenu）
-2. 選曲畫面（SongSelect）
-3. 遊戲 HUD（RhythmHUD）
-4. 暫停選單（PauseOverlay）
-5. 遊戲教學（TutorialScreen）
-6. 結算畫面（ResultsScreen）
-7. 遊戲設定（SettingsScreen）
+## 開發環境與技術
 
-C 模組主要負責：
-- 建立 UI 場景與節點。
-- 設計畫面配置、按鈕、文字、顏色與互動效果。
-- 接收 A、B、D 模組提供的資料並呈現在畫面上。
-- 玩家操作時發出 UIPort 定義的訊號。
-- 實作 UIPort 規範要求的 UI 更新方法。
+| 項目 | 說明 |
+| --- | --- |
+| 引擎 | Godot 4.7.2 |
+| 程式語言 | GDScript |
+| 設計尺寸 | 1280 × 720，橫向 |
+| 圖形相容模式 | Godot GL Compatibility |
+| 設定保存 | `ConfigFile`，存於 `user://settings.cfg` |
 
-C 模組不負責：
-- 遊戲狀態管理。
-- 場景流程控制。
-- 音符生成與移動。
-- 判定 PERFECT、GREAT、MISS。
-- 分數與準確率計算。
-- 音樂播放及音訊同步。
+遊戲專案沒有外部 GDScript 執行期套件需求。譜面產生工具 `tools/make_chart.py` 是選用工具；若要使用，需另外安裝 Python、`librosa` 與 `numpy`。
 
-上述功能分別由其他模組負責。
+## 遊戲特色
 
----
+- **節奏遊戲：** 雙軌音符玩法，包含點擊、長按及上下滑動音符。
+- **難度選擇：** 每首歌曲提供簡單、普通及挑戰難度。
+- **分數與判定：** 遊戲內顯示 Perfect、Good、Miss 判定與 Combo；結算頁顯示分數、準確率、判定統計及 S–D 評級。
+- **歌曲影片：** 歌曲譜面可連結影片；目前部分歌曲有對應影片素材。
+- **自由演奏：** 使用合成音色演奏八個音高，可選鋼琴、木琴或鼓樂，並支援節拍器、錄製、回放及保存紀錄。
+- **可個人化 UI：** 設定會保存，返回場景或重新啟動後可沿用。
 
-## 2. 團隊模組分工
+### 目前歌曲譜面
 
-| 成員 | 模組 | 負責內容 |
-|---|---|---|
-| 李永華 | A | 核心架構、GameState、GameManager、場景流程與模組整合 |
-| 余佳峻 | B | 節奏遊戲核心、音符、判定、分數 |
-| 本人 | C | UI/UX、七個主要 UI 畫面 |
-| 方禹鈞 | D | 音訊管理、歌曲目錄、譜面、音樂同步 |
-| 陳昱翔 | E | 測試、Android、文件 |
+| 譜面 ID | 曲目名稱 | 備註 |
+| --- | --- | --- |
+| `monkey_dancing` | Monkey Dancing (Driftveil City) | 譜面含簡單、普通、挑戰難度；連結本機音訊及影片 |
+| `demo_local` | Demo (click track) | 本機示範節拍音訊，提供三種難度 |
 
-### 模組互動原則
+曲目標題與譜面資訊取自 `charts/`。曲目素材的授權資訊請以專案實際授權文件為準；未列明的素材不可據此推定為可再散布或商用。
 
-- A 負責管理整體遊戲流程。
-- B 負責遊戲核心邏輯與判定。
-- C 負責顯示資料及接收玩家操作。
-- D 負責歌曲資料、音訊播放與譜面。
-- E 負責測試與平台驗證。
+## 主要遊戲畫面
 
-C 不應直接修改 GameState，也不應直接操作 B 的分數計算邏輯。
+### 主選單
 
----
+提供開始遊戲、自由演奏、教學及設定入口，並可顯示角色提示。
 
-## 3. 專案檔案位置
+### 選歌與難度
 
-C 模組主要使用以下資料夾：
+從 AudioManager 載入歌曲清單，選擇歌曲及簡單、普通或挑戰難度，再開始遊玩。
 
-```text
-Multimedia-project/
-│
-├── README.md
-│
-├── docs/
-│   ├── core_architecture.md
-│   ├── interfaces.md
-│   └── ui_ux.md
-│
-├── scenes/
-│   ├── core/
-│   ├── mocks/
-│   │
-│   └── ui/
-│       ├── main_menu.tscn
-│       ├── song_select.tscn
-│       ├── rhythm_hud.tscn
-│       ├── pause_overlay.tscn
-│       ├── tutorial_screen.tscn
-│       ├── results_screen.tscn
-│       └── settings_screen.tscn
-│
-├── scripts/
-│   ├── core/
-│   ├── mocks/
-│   │
-│   ├── interfaces/
-│   │   └── ui_port.gd
-│   │
-│   └── ui/
-│       ├── main_menu.gd
-│       ├── song_select.gd
-│       ├── rhythm_hud.gd
-│       ├── pause_overlay.gd
-│       ├── tutorial_screen.gd
-│       ├── results_screen.gd
-│       └── settings_screen.gd
-│
-├── scenes/
-│   ├── rhythm/
-│   └── audio/
-│
-├── scripts/
-│   ├── rhythm/
-│   └── audio/
-│
-└── charts/
-```
+### 節奏遊戲與暫停
 
-注意：以上是預定的 C 模組檔案配置。建立前應先確認 Repository 實際目錄，避免覆蓋其他組員已建立的檔案。
+節奏場景以兩條音符軌道及中央影片區呈現遊戲內容。桌面可使用 `F`／`J` 點擊或長按，`E`／`I` 上滑、`D`／`K` 下滑；手機可在對應軌道觸控。右上角按鈕、`Esc` 或 Android 返回鍵可暫停。
 
----
+暫停選單提供繼續、遊戲設定、重新開始、返回選歌及返回主選單；離開或重開前會顯示確認視窗。音樂音量、打擊音效音量及音符速度可在暫停時調整。
 
-## 4. UIPort 介面規範
+### 結算
 
-C 模組必須遵守：
+顯示評級、總分、準確率、Perfect／Good／Miss 統計，並提供重新開始、返回選歌及返回主選單。
 
-`res://scripts/interfaces/ui_port.gd`
+### 教學
 
-目前團隊定義的介面：
+說明節奏操作方式，並提供返回主選單的操作。
 
-```gdscript
-class_name UIPort
-extends Control
+### 自由演奏
 
-signal start_pressed()
-signal song_selected(song_id: String, difficulty: String)
+提供八個音高按鍵、鋼琴／木琴／鼓樂合成音色、可調 BPM 的節拍器、演奏統計、錄製與回放。保存的紀錄寫入 `user://free_play_records`；目前 UI 沒有載入舊紀錄的功能，錄製內容為音符事件而非麥克風錄音。
 
-signal pause_requested()
-signal resume_requested()
-signal restart_requested()
-signal menu_requested()
-signal song_select_requested()
-signal tutorial_requested()
-signal settings_requested()
-signal free_play_requested()
+## 動物角色選擇
 
-signal tap_requested()
+設定中心目前提供七個有各自圖片及對應叫聲的角色。選擇器為單一角色卡片區，不含舊版的角色分類。
 
-func set_song_info(_song_id: String, _difficulty: String) -> void:
-    pass
+| 角色 | 圖片 | 對應叫聲 |
+| --- | --- | --- |
+| 狗狗 | `assets/characters/dog.png` | `mixkit-dog-barking-twice-1.wav` |
+| 牛 | `assets/characters/cow.png` | `mixkit-cow-moo-in-the-barn-1751.wav` |
+| 山羊 | `assets/characters/goat.png` | `mixkit-farm-goat-baa-1763.wav` |
+| 馬 | `assets/characters/horse.png` | `mixkit-scared-horse-neighing-85.wav` |
+| 貓頭鷹 | `assets/characters/owl.png` | `mixkit-owl-in-a-forest-2466.wav` |
+| 豬 | `assets/characters/pig.png` | `mixkit-pig-grunting-3.wav` |
+| 猴子 | `assets/characters/monkey.png` | `mixkit-cartoon-monkey-mocking-and-giggling-108.wav` |
 
-func set_score(_value: int) -> void:
-    pass
+玩家可選取角色、試聽或停止叫聲；叫聲使用獨立的設定開關與音量，預覽時會先停止上一個角色音效，且不會在正式節奏遊戲播放期間試聽。專案中可能保留其他動物圖片或音效檔，但它們不屬於目前七角色選擇器的對應清單。
 
-func show_judgement(_result: Dictionary) -> void:
-    pass
+## 背景音樂與音效
 
-func set_paused(_paused: bool) -> void:
-    pass
+### 選單背景音樂
 
-func set_result(_result: Dictionary) -> void:
-    pass
-```
+設定中心提供目前工作目錄中存在的三首背景音樂，可選擇曲目、預覽、停止試聽、開關播放及調整音量。
 
-### 4.1 C 模組訊號
+| 設定顯示名稱 | 素材檔案 |
+| --- | --- |
+| 電子氛圍 | `assets/audio/background_music/003_Vaporware.mp3` |
+| 晨光微粒 | `assets/audio/background_music/first_light_particles.wav` |
+| 勿忘我（F 大調） | `assets/audio/background_music/forget_me_not_in_f_major.ogg` |
 
-| 訊號 | 用途 |
-|---|---|
-| start_pressed() | 開始遊戲流程 |
-| song_selected(song_id, difficulty) | 玩家選擇歌曲與難度 |
-| pause_requested() | 要求暫停 |
-| resume_requested() | 要求繼續 |
-| restart_requested() | 要求重新開始 |
-| menu_requested() | 要求返回主選單 |
-| song_select_requested() | 要求進入選曲畫面 |
-| tutorial_requested() | 要求進入教學 |
-| settings_requested() | 要求進入設定 |
-| free_play_requested() | 要求進入自由遊玩 |
+AudioManager 使用獨立的背景音樂播放器與 `BackgroundMusic` 音訊 Bus，切換時以淡出／淡入處理。節奏遊戲及自由演奏播放期間會停止選單背景音樂；暫停或回到非遊戲畫面時依目前設定同步。
 
-`tap_requested()` 是舊有 Mock HUD 使用的輔助訊號，正式 UI 不需要依賴它。
+### 其他音效
 
-### 4.2 A 模組呼叫的 UI 方法
+- AudioManager 管理遊戲歌曲、遊戲判定音效、按鍵音效及動物叫聲，並提供總靜音與音量設定。
+- 遊戲判定音效及按鍵音效可各自開關與調整音量。
+- 動物叫聲可獨立開關及調整音量。
+- 自由演奏的樂器音色由程式合成。
+- 角色語音及結算提示音目前沒有可用素材，因此相關設定保留但停用；文字提示仍可顯示。
 
-| 方法 | 用途 |
-|---|---|
-| set_song_info(song_id, difficulty) | 顯示歌曲與難度 |
-| set_score(value) | 更新分數 |
-| show_judgement(result) | 顯示判定結果 |
-| set_paused(paused) | 更新暫停介面狀態 |
-| set_result(result) | 顯示結算資料 |
+## 設定中心與無障礙選項
 
-### 4.3 必須遵守的原則
+設定透過 `GameSettings` 管理，使用 `user://settings.cfg` 保存；缺少欄位時使用預設值。
 
-每個正式 UI 場景的腳本都應：
+| 分類 | 目前提供的設定 |
+| --- | --- |
+| 畫面 | 字體大小 90%、100%、115%、130%；標準、高對比、暖色主題；完整、簡化、關閉非必要動畫 |
+| 角色引導 | 七種角色、文字引導、自動提示、重要操作提示、重播提示、字幕及動物叫聲 |
+| 聲音 | 選單背景音樂、遊戲音樂、按鍵音效、遊戲判定音效、動物叫聲、總靜音與音量 |
+| 震動 | 震動開關、低／中／高強度及測試按鈕 |
+| 輔助 | 長者友善模式、較大的觸控操作區、觸控波紋效果及恢復預設設定 |
 
-```gdscript
-extends UIPort
-```
+長者友善模式會暫時套用特大字、高對比、簡化動畫、引導提示及較大的操作區，不會強制變更玩家的聲音或震動選擇；關閉後回到玩家原先設定。震動程式只在 Android 平台呼叫 Godot 手機震動 API，桌面版會略過；Android 匯出權限與實機震動尚待確認。
 
-不可重新宣告 UIPort 已有的訊號。
+## UI 動畫與場景轉場
 
-例如：
+`scripts/ui/ui_animation_manager.gd` 提供共用 UI 動畫，包括主要 UI 的左右滑動場景轉場、按鈕按壓回饋、結算資訊依序顯示，以及不攔截操作的觸控波紋。觸控波紋可獨立關閉；節奏遊戲進行中不顯示一般 UI 波紋。
 
-```gdscript
-# 正確
-extends UIPort
+動畫模式可選：
 
-func _on_start_pressed() -> void:
-    start_pressed.emit()
-```
+- **完整：** 一般轉場、按鈕縮放回饋、觸控波紋及結算資訊序列。
+- **簡化：** 縮短轉場並簡化非必要效果。
+- **關閉非必要動畫：** 不執行非必要動畫，仍保留按鈕基本按壓亮度回饋與必要判定提示。
 
-錯誤示範：
-
-```gdscript
-extends UIPort
-
-# 錯誤：UIPort 已經定義過
-signal start_pressed()
-```
-
-C 模組只能發出訊號，不應直接呼叫：
-
-```gdscript
-get_tree().change_scene_to_file(...)
-```
-
-也不應直接修改：
-
-```gdscript
-GameState.current_state = ...
-```
-
-實際場景切換與狀態管理由 A 模組的 GameManager 負責。
-
----
-
-## 5. 七個 UI 場景實作說明
-
-### 5.1 MainMenu — 主選單
-
-檔案：
+## 專案資料夾
 
 ```text
-scenes/ui/main_menu.tscn
-scripts/ui/main_menu.gd
+assets/
+  audio/animal_sounds/       動物叫聲素材
+  audio/background_music/    三首選單背景音樂
+  characters/                動物角色圖片
+  licenses/                  素材來源及授權紀錄
+audio/                       遊戲歌曲及示範音效
+charts/                      歌曲譜面 JSON
+docs/                        介面、節奏核心及整合文件
+scenes/
+  core/                      啟動與節奏遊戲組合場景
+  free_play/                 自由演奏場景
+  mocks/                     測試用 Mock 場景
+  rhythm/                    節奏軌道與音符場景
+  ui/                        主選單、選歌、HUD、暫停、結算、設定、教學
+scripts/
+  audio/                     AudioManager
+  core/                      GameManager、GameState、流程控制
+  free_play/                 自由演奏
+  interfaces/                模組介面
+  mocks/                     測試替身
+  rhythm/                    節奏軌道與音符邏輯
+  shared/                    GameSettings
+  ui/                        UI 場景腳本、偏好與動畫
+tests/
+  core/                      核心狀態測試
+  rhythm/                    節奏流程測試
+tools/                       譜面產生工具
+video/                       歌曲影片素材
 ```
 
-主要節點：
+## 安裝與執行
 
-```text
-MainMenu
-└── Background
-    └── Content
-        ├── Title
-        ├── Subtitle
-        ├── Spacer
-        ├── StartButton
-        ├── FreePlayButton
-        ├── TutorialButton
-        ├── SettingsButton
-        └── VersionLabel
+1. 安裝 Godot 4.7.2。
+2. 在 Godot Project Manager 選擇 **Import**，開啟專案根目錄的 `project.godot`。
+3. 按 **F5** 執行專案。主場景由 `project.godot` 指向 `scenes/core/bootstrap.tscn`。
+4. 若要執行指定場景，可在編輯器開啟場景後按 **F6**。
+
+可在已安裝 Godot 並將命令列執行檔加入 `PATH` 的環境執行測試：
+
+```bash
+godot --headless --path . --script res://tests/core/core_state_test.gd
+godot --headless --path . res://tests/rhythm/flow_test.tscn
 ```
 
-按鈕與訊號：
+自由演奏與節奏遊戲的手機觸控、Android 返回鍵、匯出及震動功能，仍應使用實際 Android 裝置驗收。
 
-| 按鈕 | 發出的訊號 |
-|---|---|
-| START | start_pressed |
-| FREE PLAY | free_play_requested |
-| TUTORIAL | tutorial_requested |
-| SETTINGS | settings_requested |
+## 素材來源與授權
 
-實作原則：
-- `_ready()` 中連接按鈕事件。
-- 按鈕被點擊時 emit 對應訊號。
-- 不直接切換場景。
+請查閱 [素材授權紀錄](assets/licenses/ASSET_CREDITS.md)。目前紀錄指出：
 
-目前進度：四個訊號已經完成測試。
+- 動物圖片的原作者、來源網址及授權尚未確認。
+- 狗狗叫聲記錄為 Mixkit Sound Effects Free License，文件註明可用於遊戲且不需署名；原始下載未保留個別作者及精確素材頁面。
+- 其他動物叫聲及三首背景音樂的作者、來源或授權未在目前授權文件中完整記錄。
 
-### 5.2 SongSelect — 選曲畫面
+因此，不能僅依素材已存在於專案中，就推定其可再散布或商用。發布前請補齊並確認每項素材的原始授權與署名要求。
 
-檔案：
+## 開發團隊與分工
 
-```text
-scenes/ui/song_select.tscn
-scripts/ui/song_select.gd
-```
+依專案介面文件所述的模組分工：
 
-主要節點：
+| 模組 | 負責範圍 |
+| --- | --- |
+| A | 核心流程、GameManager、GameState 與模組整合 |
+| B | 節奏軌道、音符及判定 |
+| C | UI 場景與使用者介面 |
+| D | AudioManager、音訊與歌曲資料 |
+| E | Android 測試 |
 
-```text
-SongSelect
-└── Background
-    └── Content
-        ├── Header
-        │   ├── BackButton
-        │   └── Title
-        ├── SongList
-        │   ├── SongButton1
-        │   ├── SongButton2
-        │   └── SongButton3
-        ├── DifficultyTitle
-        ├── DifficultyContainer
-        │   ├── EasyButton
-        │   ├── NormalButton
-        │   └── ChallengeButton
-        └── ConfirmButton
-```
+目前 README 未列出個別組員姓名；跨模組訊號與函式契約請參閱 [介面文件](docs/interfaces.md)。
 
-功能：
-- 顯示歌曲清單。
-- 選擇歌曲。
-- 選擇難度。
-- 確認歌曲選擇。
-- 返回上一層選單。
+## 相關文件
 
-訊號：
-
-```gdscript
-menu_requested.emit()
-
-song_selected.emit(
-    selected_song_id,
-    selected_difficulty
-)
-```
-
-難度只能使用：
-
-```text
-easy
-normal
-challenge
-```
-
-注意：
-- song_id 必須是 String。
-- 不可以自行使用 int 作為正式 song_id。
-- 不可以自行假設 D 模組的歌曲 ID。
-- 正式歌曲資料應由 D 模組的 `AudioManager.get_song_catalog()` 提供。
-- `song_01`、`song_02`、`song_03` 僅為 UI 測試用假資料。
-- 舊有 B Prototype 使用的 `hard` 與正式介面的 `challenge` 不可直接混用，需由團隊確認對應方式。
-
-### 5.3 RhythmHUD — 遊戲 HUD
-
-檔案：
-
-```text
-scenes/ui/rhythm_hud.tscn
-scripts/ui/rhythm_hud.gd
-```
-
-主要節點：
-
-```text
-RhythmHUD
-└── HUDContainer
-    ├── TopBar
-    │   ├── ScoreContainer
-    │   │   ├── ScoreTitle
-    │   │   └── ScoreLabel
-    │   └── PauseButton
-    └── JudgementContainer
-        └── JudgementLabel
-```
-
-功能：
-- 顯示分數。
-- 顯示判定文字。
-- 提供暫停按鈕。
-
-主要方法：
-
-```gdscript
-func set_score(value: int) -> void:
-    score_label.text = "%06d" % value
-```
-
-```gdscript
-func show_judgement(result: Dictionary) -> void:
-    var judgement: String = str(
-        result.get("judgement", result.get("result", ""))
-    )
-
-    judgement_label.text = judgement.to_upper()
-```
-
-暫停按鈕：
-
-```gdscript
-func _on_pause_pressed() -> void:
-    pause_requested.emit()
-```
-
-注意：
-- 分數由 B 計算，C 只顯示。
-- 判定資料格式必須與 B 確認。
-- `judgement`、`result` 目前是程式測試時使用的候選欄位，尚未確認為正式資料格式。
-- Combo 若要顯示，需先與 A、B 討論是否擴充 UIPort。
-- 不可自行建立與正式架構衝突的分數系統。
-
-### 5.4 PauseOverlay — 暫停選單
-
-檔案：
-
-```text
-scenes/ui/pause_overlay.tscn
-scripts/ui/pause_overlay.gd
-```
-
-主要節點：
-
-```text
-PauseOverlay
-└── Background
-    └── CenterContainer
-        └── Panel
-            └── Content
-                ├── Title
-                ├── ResumeButton
-                ├── RestartButton
-                └── MenuButton
-```
-
-按鈕：
-
-| 按鈕 | 訊號 |
-|---|---|
-| RESUME | resume_requested |
-| RESTART | restart_requested |
-| MAIN MENU | menu_requested |
-
-重要設定：
-
-```text
-PauseOverlay
-Inspector
-└── Process
-    └── Mode = Always
-```
-
-原因：
-遊戲暫停時，暫停選單仍必須能接收玩家輸入。
-
-顯示控制：
-
-```gdscript
-func set_paused(paused: bool) -> void:
-    visible = paused
-```
-
-注意：
-- PauseOverlay 的 Process Mode 必須設為 Always。
-- 是否真正暫停 SceneTree 或音樂由 A、D 負責。
-- C 不可自行操作遊戲暫停狀態。
-
-### 5.5 TutorialScreen — 教學畫面
-
-檔案：
-
-```text
-scenes/ui/tutorial_screen.tscn
-scripts/ui/tutorial_screen.gd
-```
-
-主要節點：
-
-```text
-TutorialScreen
-└── Background
-    └── Content
-        ├── Header
-        │   ├── BackButton
-        │   └── Title
-        ├── IntroLabel
-        ├── ControlsPanel
-        │   └── ControlsContent
-        ├── JudgementPanel
-        │   └── JudgementContent
-        └── StartButton
-```
-
-功能：
-- 顯示遊戲操作說明。
-- 顯示判定說明。
-- 返回主選單。
-- 通知 A 開始遊戲流程。
-
-訊號：
-
-```gdscript
-func _on_back_pressed() -> void:
-    menu_requested.emit()
-
-func _on_start_pressed() -> void:
-    start_pressed.emit()
-```
-
-注意：
-- 判定文字及時間區間應以 B 模組實際實作為準。
-- 不可自行宣稱 PERFECT、GREAT 的毫秒範圍。
-- GOT IT 目前使用 start_pressed，是暫定流程；正式教學結束後要進入哪個場景應由 A 確認。
-
-### 5.6 ResultsScreen — 結算畫面
-
-檔案：
-
-```text
-scenes/ui/results_screen.tscn
-scripts/ui/results_screen.gd
-```
-
-主要節點：
-
-```text
-ResultsScreen
-└── Background
-    └── Content
-        ├── Title
-        ├── RankLabel
-        ├── ScoreTitle
-        ├── ScoreLabel
-        ├── StatsContainer
-        │   ├── PerfectTitle
-        │   ├── PerfectValue
-        │   ├── GreatTitle
-        │   ├── GreatValue
-        │   ├── MissTitle
-        │   └── MissValue
-        ├── AccuracyTitle
-        ├── AccuracyLabel
-        └── Buttons
-            ├── RetryButton
-            └── MenuButton
-```
-
-顯示項目：
-- Rank
-- Total Score
-- PERFECT 數量
-- GREAT 數量
-- MISS 數量
-- Accuracy
-
-主要方法：
-
-```gdscript
-func set_result(result: Dictionary) -> void:
-    # 依照 A、B 提供的資料更新 UI
-    pass
-```
-
-訊號：
-
-```gdscript
-restart_requested.emit()
-menu_requested.emit()
-```
-
-注意：
-- 分數與統計由 B 計算。
-- Dictionary 欄位名稱必須與 A、B 確認。
-- accuracy 必須確認是 0–1 或 0–100。
-- Rank 門檻必須與團隊確認。
-- 目前 `score`、`perfect`、`great`、`miss`、`accuracy` 是測試用假設，不應直接視為正式 API。
-- 不可在 C 模組重新計算正式分數或判定統計。
-
-### 5.7 SettingsScreen — 設定畫面
-
-檔案：
-
-```text
-scenes/ui/settings_screen.tscn
-scripts/ui/settings_screen.gd
-```
-
-主要節點：
-
-```text
-SettingsScreen
-└── Background
-    └── CenterContainer
-        └── Panel
-            └── Content
-                ├── Title
-                ├── MusicContainer
-                │   ├── MusicLabel
-                │   └── MusicSlider
-                ├── MusicValue
-                ├── SFXContainer
-                │   ├── SFXLabel
-                │   └── SFXSlider
-                ├── SFXValue
-                └── BackButton
-```
-
-功能：
-- 調整音樂音量。
-- 調整音效音量。
-- 顯示目前音量百分比。
-- 返回主選單。
-
-Slider 設定：
-
-| 屬性 | 數值 |
-|---|---|
-| Min Value | 0 |
-| Max Value | 100 |
-| Step | 1 |
-| Value | 100 |
-
-音量換算：
-
-```gdscript
-music_volume = value / 100.0
-sfx_volume = value / 100.0
-```
-
-D 模組預定提供：
-
-```gdscript
-AudioManager.set_music_volume(value)
-AudioManager.set_sfx_volume(value)
-```
-
-其參數範圍為 0.0–1.0。
-
-注意：
-- 目前 UI 版本只更新 Slider 與百分比文字。
-- 正式整合前需與 A、D 確認音量控制的呼叫方式。
-- 不可自行假設 UIPort 已有音量變更訊號。
-- 音量的實際控制由 AudioManager 負責。
-
----
-
-## 6. 模組整合關係
-
-### 6.1 UI 操作流程
-
-```text
-MainMenu
-   |
-   | start_pressed
-   v
-GameManager (A)
-   |
-   v
-SongSelect
-   |
-   | song_selected(song_id, difficulty)
-   v
-GameManager (A)
-   |
-   v
-RhythmGameController
-   |
-   +----------------------+
-   |                      |
-   v                      v
-RhythmHUD (C)         AudioManager (D)
-   |                      |
-   | set_score()          | get_song_time()
-   | show_judgement()     | play_song()
-   |                      |
-   +----------+-----------+
-              |
-              v
-          ResultsScreen
-```
-
-以上是概念流程，正式場景名稱、呼叫時機及資料傳遞方式仍以 A 模組實際整合為準。
-
-### 6.2 UI 與 A 模組
-
-C 發出訊號：
-
-```gdscript
-start_pressed.emit()
-song_selected.emit(song_id, difficulty)
-pause_requested.emit()
-resume_requested.emit()
-restart_requested.emit()
-menu_requested.emit()
-```
-
-A 接收訊號後負責：
-- 場景切換。
-- 遊戲狀態更新。
-- 暫停與繼續。
-- 重新開始。
-- 將遊戲資料傳回 UI。
-
-### 6.3 UI 與 B 模組
-
-B 提供遊戲資料，C 負責顯示：
-
-```text
-B → A → C
-```
-
-例如：
-- 分數。
-- 判定結果。
-- 結算統計。
-- 準確率。
-
-C 不直接操作 B 的內部節奏判定程式。
-
-### 6.4 UI 與 D 模組
-
-D 預定提供：
-
-```gdscript
-AudioManager.get_song_catalog()
-AudioManager.set_music_volume(value)
-AudioManager.set_sfx_volume(value)
-AudioManager.play_song(song_id)
-AudioManager.get_song_time()
-```
-
-C 主要需要：
-- 從歌曲目錄取得歌曲資料。
-- 將選曲結果交給 A。
-- 提供音量設定介面。
-
-正式呼叫方式需與 A、D 確認，避免破壞模組依賴方向。
-
----
-
-## 7. Godot 開發注意事項
-
-### 7.1 場景與腳本命名
-
-建議使用小寫 snake_case：
-
-```text
-main_menu.tscn
-main_menu.gd
-song_select.tscn
-song_select.gd
-```
-
-節點使用 PascalCase：
-
-```text
-MainMenu
-StartButton
-ScoreLabel
-```
-
-### 7.2 節點路徑
-
-使用 `$Node/Child` 時，必須確認場景節點名稱與階層完全一致。
-
-例如：
-
-```gdscript
-@onready var score_label: Label = \
-    $HUDContainer/TopBar/ScoreContainer/ScoreLabel
-```
-
-如果修改場景樹，必須同步檢查 GDScript 的節點路徑。
-
-### 7.3 UIPort 繼承
-
-所有正式 UI 場景都應繼承：
-
-```gdscript
-extends UIPort
-```
-
-不要重複宣告 UIPort 已定義的訊號。
-
-### 7.4 Process Mode
-
-PauseOverlay 必須使用：
-
-```text
-Process Mode = Always
-```
-
-否則遊戲暫停時可能無法操作暫停選單。
-
-### 7.5 場景切換
-
-C 不應直接執行：
-
-```gdscript
-get_tree().change_scene_to_file(...)
-```
-
-所有流程交由 A 的 GameManager 控制。
-
-### 7.6 測試訊號
-
-開發期間可以使用：
-
-```gdscript
-start_pressed.connect(func():
-    print("Signal: start_pressed")
-)
-```
-
-測試完成後必須移除臨時測試程式，避免正式整合時重複連接訊號或產生多餘輸出。
-
-### 7.7 測試假資料
-
-以下資料只能用於 UI 開發測試：
-
-```gdscript
-"song_01"
-"song_02"
-"song_03"
-```
-
-以及尚未確認的結算 Dictionary 欄位。
-
-正式整合時必須改成團隊確認的資料格式。
-
----
-
-## 8. GitHub 協作注意事項
-
-Repository：
-
-https://github.com/molang12123/Multimedia-project
-
-### 8.1 開發前
-
-1. 先取得最新 main 分支。
-2. 確認其他組員是否修改相同檔案。
-3. 確認 `interfaces.md` 是否有更新。
-4. 不要直接覆蓋其他模組的檔案。
-
-### 8.2 C 模組修改範圍
-
-主要修改：
-
-```text
-scenes/ui/
-scripts/ui/
-docs/ui_ux.md
-```
-
-若要修改：
-
-```text
-scripts/interfaces/ui_port.gd
-docs/interfaces.md
-```
-
-應先與 A 模組討論。
-
-### 8.3 建議 Git 提交訊息
-
-```text
-feat(ui): add main menu
-feat(ui): add song selection screen
-feat(ui): add rhythm HUD
-feat(ui): add pause overlay
-feat(ui): add tutorial screen
-feat(ui): add results screen
-feat(ui): add settings screen
-docs(ui): add UI implementation documentation
-```
-
-建議每完成一個畫面就提交一次，不要將所有修改累積成單一大型提交。
-
----
-
-## 9. 目前進度與待辦事項
-
-以下進度依開發紀錄整理；除 MainMenu 的四個訊號外，其餘畫面仍應以實際 Godot 專案測試結果為準。
-
-| 項目 | 目前紀錄 |
-|---|---|
-| MainMenu | 四個訊號已測試 |
-| SongSelect | 已提供實作與測試步驟，待確認實際完成狀態 |
-| RhythmHUD | 已提供實作與測試步驟，待確認實際完成狀態 |
-| PauseOverlay | 已提供實作與測試步驟，待確認實際完成狀態 |
-| TutorialScreen | 已提供實作與測試步驟，待確認實際完成狀態 |
-| ResultsScreen | 已提供實作與測試步驟，待確認實際完成狀態 |
-| SettingsScreen | 已提供實作與測試步驟，待確認實際完成狀態 |
-| A 模組整合 | 待確認 |
-| B 模組資料格式 | 待確認 |
-| D 模組音量整合 | 待確認 |
-| Android UI 測試 | 待進行 |
-
-### 下一階段優先事項
-
-1. 確認七個場景與腳本都已建立。
-2. 逐一執行 F6，確認沒有 GDScript 錯誤。
-3. 確認所有 UI 腳本都繼承 UIPort。
-4. 與 A 確認訊號連接及場景切換方式。
-5. 與 B 確認判定與結算資料格式。
-6. 與 D 確認歌曲目錄及音量控制方式。
-7. 將 UI 場景整合至正式遊戲流程。
-8. 進行 Android 解析度、觸控及版面測試。
-
----
-
-## 10. 正式整合前的檢查清單
-
-- [ ] 七個 UI 場景都已建立。
-- [ ] 七個 UI 腳本都已建立。
-- [ ] 所有腳本都繼承 UIPort。
-- [ ] 沒有重複宣告 UIPort 訊號。
-- [ ] 所有按鈕都能正常觸發。
-- [ ] 所有節點路徑都正確。
-- [ ] PauseOverlay 設為 Process Mode = Always。
-- [ ] SongSelect 已接上正式歌曲目錄。
-- [ ] Difficulty 使用 easy、normal、challenge。
-- [ ] RhythmHUD 已確認 B 的判定資料格式。
-- [ ] ResultsScreen 已確認正式結算資料格式。
-- [ ] SettingsScreen 已確認 AudioManager 呼叫方式。
-- [ ] C 沒有直接修改 GameState。
-- [ ] C 沒有直接控制場景切換。
-- [ ] 已與 A、B、D 完成介面確認。
-- [ ] 已完成 Android UI 測試。
-
----
-
-## 11. 參考文件
-
-正式開發時應搭配閱讀：
-
-- `README.md`：專案整體說明與啟動方式。
-- `docs/core_architecture.md`：核心架構、模組分工及場景流程。
-- `docs/interfaces.md`：A、B、C、D 的介面契約。
-- `scripts/interfaces/ui_port.gd`：C 模組正式介面定義。
-
-**最重要的開發原則：C 模組負責 UI 呈現與玩家操作訊號，遊戲流程由 A 管理，節奏判定由 B 負責，音訊與歌曲資料由 D 提供。任何跨模組介面變更都應先與相關組員確認。**
+- [節奏核心說明](docs/rhythm_core.md)
+- [模組介面](docs/interfaces.md)
+- [整合備註](INTEGRATION.md)
+- [自由演奏說明](FREE_PLAY.md)
+- [素材授權紀錄](assets/licenses/ASSET_CREDITS.md)

@@ -1,10 +1,10 @@
 extends Node
 ## A-owned navigation coordinator. Only this node changes game scenes/states.
 
-const MENU_SCENE := "res://scenes/mocks/mock_main_menu.tscn"
-const SONG_SCENE := "res://scenes/mocks/mock_song_select.tscn"
+const MENU_SCENE := "res://scenes/ui/main_menu.tscn"
+const SONG_SCENE := "res://scenes/ui/song_select.tscn"
 const GAME_SCENE := "res://scenes/core/rhythm_game.tscn"
-const RESULTS_SCENE := "res://scenes/mocks/mock_results_screen.tscn"
+const RESULTS_SCENE := "res://scenes/ui/results_screen.tscn"
 const SIMPLE_SCENE := "res://scenes/mocks/mock_simple_screen.tscn"
 
 var _changing_scene := false
@@ -35,8 +35,10 @@ func _connect_if_present(scene: Node, event: StringName, handler: Callable) -> v
 		scene.connect(event, handler)
 
 
-func _on_scene_changed(scene: Node) -> void:
+func _on_scene_changed() -> void:
+	# SceneTree.scene_changed has no arguments (Godot 4.7); read the new scene from the tree
 	_changing_scene = false
+	var scene: Node = get_tree().current_scene
 	if scene == null:
 		return
 	_connect_if_present(scene, &"start_pressed", Callable(self, "open_song_select"))
@@ -79,6 +81,13 @@ func open_menu() -> void:
 
 func open_song_select() -> void:
 	if _changing_scene:
+		return
+	if GameState.current_state == GameState.Flow.PAUSED:
+		if not _switch_to(GameState.Flow.SONG_SELECT, SONG_SCENE):
+			return
+		get_tree().paused = false
+		AudioManager.stop_music()
+		GameState.clear_run()
 		return
 	if GameState.current_state == GameState.Flow.RESULTS:
 		GameState.clear_run()
@@ -147,12 +156,12 @@ func finish_game(result: Dictionary) -> void:
 
 
 func open_tutorial() -> void:
-	_switch_to(GameState.Flow.TUTORIAL, SIMPLE_SCENE)
+	_switch_to(GameState.Flow.TUTORIAL, "res://scenes/ui/tutorial_screen.tscn")
 
 
 func open_settings() -> void:
-	_switch_to(GameState.Flow.SETTINGS, SIMPLE_SCENE)
+	_switch_to(GameState.Flow.SETTINGS, "res://scenes/ui/settings_screen.tscn")
 
 
 func open_free_play() -> void:
-	_switch_to(GameState.Flow.FREE_PLAY, SIMPLE_SCENE)
+	_switch_to(GameState.Flow.FREE_PLAY, "res://scenes/free_play/free_play.tscn")

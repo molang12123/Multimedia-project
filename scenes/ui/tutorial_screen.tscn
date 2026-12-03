@@ -16,6 +16,17 @@ corner_radius_top_right = 12
 corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.105882354, 0.14901961, 0.22352941, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+content_margin_left = 20.0
+content_margin_top = 16.0
+content_margin_right = 20.0
+content_margin_bottom = 16.0
+
 [node name="TutorialScreen" type="Control" unique_id=1014284160]
 layout_mode = 3
 anchors_preset = 15
@@ -37,99 +48,108 @@ color = Color(0.0627451, 0.09411765, 0.15294118, 1)
 [node name="Content" type="VBoxContainer" parent="Background" unique_id=1650993907]
 layout_mode = 1
 anchors_preset = 15
+offset_left = 64.0
+offset_top = 16.0
+offset_right = -64.0
+offset_bottom = -16.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 24
+theme_override_constants/separation = 8
 alignment = 1
 
 [node name="Header" type="HBoxContainer" parent="Background/Content" unique_id=409053082]
 layout_mode = 2
-theme_override_constants/separation = 24
+theme_override_constants/separation = 12
 
 [node name="BackButton" type="Button" parent="Background/Content/Header" unique_id=74245821]
-custom_minimum_size = Vector2(200, 0)
+custom_minimum_size = Vector2(208, 72)
 layout_mode = 2
-theme_override_font_sizes/font_size = 67
+theme_override_font_sizes/font_size = 30
 theme_override_styles/normal = SubResource("StyleBoxFlat_b8iwy")
-text = "離開"
+text = "返回"
 
 [node name="Title" type="Label" parent="Background/Content/Header" unique_id=1020576099]
 layout_mode = 2
-theme_override_font_sizes/font_size = 96
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 40
 text = "遊戲教學"
+horizontal_alignment = 1
 
 [node name="IntroLabel" type="Label" parent="Background/Content" unique_id=1314990100]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5529412, 0.78431374, 1, 1)
-theme_override_font_sizes/font_size = 48
+theme_override_font_sizes/font_size = 28
 text = "遊戲說明"
 horizontal_alignment = 1
 
 [node name="ControlsPanel" type="PanelContainer" parent="Background/Content" unique_id=1060268543]
 layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
 [node name="ControlsContent" type="VBoxContainer" parent="Background/Content/ControlsPanel" unique_id=2092554692]
 layout_mode = 2
-theme_override_constants/separation = 24
+theme_override_constants/separation = 8
 
 [node name="ControlsTitle" type="Label" parent="Background/Content/ControlsPanel/ControlsContent" unique_id=755193702]
 layout_mode = 2
-theme_override_font_sizes/font_size = 48
+theme_override_font_sizes/font_size = 30
 text = "遊戲控制"
 horizontal_alignment = 1
 
 [node name="LaneInfo" type="Label" parent="Background/Content/ControlsPanel/ControlsContent" unique_id=235208610]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5529412, 0.78431374, 1, 1)
-theme_override_font_sizes/font_size = 48
+theme_override_font_sizes/font_size = 28
 text = "在音符碰到白線時點擊螢幕"
 horizontal_alignment = 1
 
 [node name="HitInfo" type="Label" parent="Background/Content/ControlsPanel/ControlsContent" unique_id=1093544084]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5529412, 0.78431374, 1, 1)
-theme_override_font_sizes/font_size = 48
+theme_override_font_sizes/font_size = 28
 text = "音符越靠近白線，得分越高喔"
 horizontal_alignment = 1
 
 [node name="JudgementPanel" type="PanelContainer" parent="Background/Content" unique_id=1446477607]
 layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
 [node name="JudgementContent" type="VBoxContainer" parent="Background/Content/JudgementPanel" unique_id=546824171]
 layout_mode = 2
-theme_override_constants/separation = 24
+theme_override_constants/separation = 8
 
 [node name="JudgementTitle" type="Label" parent="Background/Content/JudgementPanel/JudgementContent" unique_id=2048168293]
 layout_mode = 2
-theme_override_font_sizes/font_size = 48
+theme_override_font_sizes/font_size = 30
 text = "點擊判定"
 horizontal_alignment = 1
 
 [node name="PerfectLabel" type="Label" parent="Background/Content/JudgementPanel/JudgementContent" unique_id=1692356007]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5529412, 0.78431374, 1, 1)
-theme_override_font_sizes/font_size = 48
+theme_override_font_sizes/font_size = 26
 text = "完美-精準對到拍子，你太棒了"
 horizontal_alignment = 1
 
 [node name="GreatLabel" type="Label" parent="Background/Content/JudgementPanel/JudgementContent" unique_id=1826716737]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5529412, 0.78431374, 1, 1)
-theme_override_font_sizes/font_size = 48
+theme_override_font_sizes/font_size = 26
 text = "很棒-剛好對到拍子，你很不錯"
 horizontal_alignment = 1
 
 [node name="MissLabel" type="Label" parent="Background/Content/JudgementPanel/JudgementContent" unique_id=274775776]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5529412, 0.78431374, 1, 1)
-theme_override_font_sizes/font_size = 48
+theme_override_font_sizes/font_size = 26
 text = "加油-還有對到拍子，你很努力"
 horizontal_alignment = 1
 
 [node name="StartButton" type="Button" parent="Background/Content" unique_id=1779837928]
+custom_minimum_size = Vector2(0, 76)
 layout_mode = 2
-theme_override_font_sizes/font_size = 67
+theme_override_font_sizes/font_size = 30
 theme_override_styles/normal = SubResource("StyleBoxFlat_xes47")
 text = "我了解了"
