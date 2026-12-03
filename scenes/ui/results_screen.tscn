@@ -10,7 +10,7 @@ corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vu5rg"]
-bg_color = Color(0.22352941, 0.4862745, 0.76862746, 1)
+bg_color = Color(0.16078432, 0.20784314, 0.2901961, 1)
 corner_radius_top_left = 12
 corner_radius_top_right = 12
 corner_radius_bottom_right = 12
@@ -37,110 +37,124 @@ color = Color(0.0627451, 0.09411765, 0.15294118, 1)
 [node name="Content" type="VBoxContainer" parent="Background" unique_id=1529939309]
 layout_mode = 1
 anchors_preset = 15
+offset_left = 64.0
+offset_top = 16.0
+offset_right = -64.0
+offset_bottom = -16.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 6
 alignment = 1
 
 [node name="Title" type="Label" parent="Background/Content" unique_id=32630331]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5529412, 0.78431374, 1, 1)
-theme_override_font_sizes/font_size = 31
+theme_override_font_sizes/font_size = 40
 text = "遊戲結果"
 horizontal_alignment = 1
 
 [node name="RankLabel" type="Label" parent="Background/Content" unique_id=1068957425]
 layout_mode = 2
-theme_override_font_sizes/font_size = 31
+theme_override_colors/font_color = Color(1, 0.85882354, 0.3764706, 1)
+theme_override_font_sizes/font_size = 56
 text = "你玩得太棒了"
 horizontal_alignment = 1
 
 [node name="ScoreTitle" type="Label" parent="Background/Content" unique_id=1313895]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5529412, 0.78431374, 1, 1)
-theme_override_font_sizes/font_size = 31
+theme_override_font_sizes/font_size = 30
 text = "遊戲分數"
 horizontal_alignment = 1
 
 [node name="ScoreLabel" type="Label" parent="Background/Content" unique_id=220645528]
 layout_mode = 2
-theme_override_font_sizes/font_size = 31
+theme_override_font_sizes/font_size = 56
 text = "000000"
 horizontal_alignment = 1
 
 [node name="StatsContainer" type="GridContainer" parent="Background/Content" unique_id=207025033]
 layout_mode = 2
-theme_override_constants/h_separation = 24
-theme_override_constants/v_separation = 24
-columns = 6
+theme_override_constants/h_separation = 32
+theme_override_constants/v_separation = 8
+columns = 3
 
 [node name="PerfectTitle" type="Label" parent="Background/Content/StatsContainer" unique_id=591022291]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5529412, 0.78431374, 1, 1)
-theme_override_font_sizes/font_size = 31
+theme_override_font_sizes/font_size = 26
 text = "完美"
-horizontal_alignment = 1
-
-[node name="PerfectValue" type="Label" parent="Background/Content/StatsContainer" unique_id=1104044812]
-layout_mode = 2
-theme_override_font_sizes/font_size = 31
-text = "0次"
 horizontal_alignment = 1
 
 [node name="GreatTitle" type="Label" parent="Background/Content/StatsContainer" unique_id=165655746]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5529412, 0.78431374, 1, 1)
-theme_override_font_sizes/font_size = 31
+theme_override_font_sizes/font_size = 26
 text = "很棒"
-horizontal_alignment = 1
-
-[node name="GreatValue" type="Label" parent="Background/Content/StatsContainer" unique_id=1174173489]
-layout_mode = 2
-theme_override_font_sizes/font_size = 31
-text = "0次"
 horizontal_alignment = 1
 
 [node name="MissTitle" type="Label" parent="Background/Content/StatsContainer" unique_id=1018400418]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5529412, 0.78431374, 1, 1)
-theme_override_font_sizes/font_size = 31
+theme_override_font_sizes/font_size = 26
 text = "加油"
+horizontal_alignment = 1
+
+[node name="PerfectValue" type="Label" parent="Background/Content/StatsContainer" unique_id=1104044812]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "0次"
+horizontal_alignment = 1
+
+[node name="GreatValue" type="Label" parent="Background/Content/StatsContainer" unique_id=1174173489]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "0次"
 horizontal_alignment = 1
 
 [node name="MissValue" type="Label" parent="Background/Content/StatsContainer" unique_id=668661324]
 layout_mode = 2
-theme_override_font_sizes/font_size = 31
+theme_override_font_sizes/font_size = 28
 text = "0次"
 horizontal_alignment = 1
 
 [node name="AccuracyTitle" type="Label" parent="Background/Content" unique_id=28006842]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5529412, 0.78431374, 1, 1)
-theme_override_font_sizes/font_size = 31
+theme_override_font_sizes/font_size = 28
 text = "完成度"
 horizontal_alignment = 1
 
 [node name="AccuracyLabel" type="Label" parent="Background/Content" unique_id=655890901]
 layout_mode = 2
-theme_override_font_sizes/font_size = 31
+theme_override_font_sizes/font_size = 36
 text = "100.00%"
 horizontal_alignment = 1
 
 [node name="Buttons" type="HBoxContainer" parent="Background/Content" unique_id=2062741446]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 24
 alignment = 1
 
 [node name="RetryButton" type="Button" parent="Background/Content/Buttons" unique_id=800079890]
+custom_minimum_size = Vector2(320, 80)
 layout_mode = 2
-theme_override_font_sizes/font_size = 44
+theme_override_font_sizes/font_size = 30
 theme_override_styles/normal = SubResource("StyleBoxFlat_uh8bn")
 text = "重新開始"
 
-[node name="MenuButton" type="Button" parent="Background/Content/Buttons" unique_id=2058461212]
+[node name="SongSelectButton" type="Button" parent="Background/Content/Buttons"]
+custom_minimum_size = Vector2(320, 80)
 layout_mode = 2
-theme_override_font_sizes/font_size = 44
+theme_override_font_sizes/font_size = 30
+theme_override_styles/normal = SubResource("StyleBoxFlat_vu5rg")
+text = "返回選歌"
+
+[node name="MenuButton" type="Button" parent="Background/Content/Buttons" unique_id=2058461212]
+custom_minimum_size = Vector2(320, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
 theme_override_styles/normal = SubResource("StyleBoxFlat_vu5rg")
 text = "離開遊戲"

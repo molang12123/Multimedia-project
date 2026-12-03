@@ -42,6 +42,7 @@ func _ready() -> void:
 		add_child(p)
 		voices.append(p)
 	_build_ui()
+	UIPreferences.apply_to_scene(self)
 
 func _button(parent: Container, caption: String, action: Callable) -> Button:
 	var b := Button.new()
@@ -51,10 +52,12 @@ func _button(parent: Container, caption: String, action: Callable) -> Button:
 	b.add_theme_font_size_override("font_size", 25)
 	parent.add_child(b)
 	b.pressed.connect(action)
+	b.pressed.connect(UIPreferences.play_button_sound)
 	return b
 
 func _build_ui() -> void:
 	var bg := ColorRect.new()
+	bg.name = "Background"
 	bg.color = Color("152337")
 	add_child(bg)
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -83,6 +86,7 @@ func _build_ui() -> void:
 		instrument_select.add_item(name)
 	top.add_child(instrument_select)
 	instrument_select.item_selected.connect(func(i: int): instrument = i)
+	instrument_select.item_selected.connect(UIPreferences.play_button_sound)
 	var keyboard := HBoxContainer.new()
 	keyboard.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	keyboard.add_theme_constant_override("separation", 7)
@@ -95,6 +99,7 @@ func _build_ui() -> void:
 		key.focus_mode = Control.FOCUS_NONE
 		key.add_theme_font_size_override("font_size", 32)
 		key.add_theme_color_override("font_color", Color("172a36"))
+		key.set_meta("ui_preserve_button_style", true)
 		var style := StyleBoxFlat.new()
 		style.bg_color = Color(COLORS[i])
 		style.set_corner_radius_all(12)
