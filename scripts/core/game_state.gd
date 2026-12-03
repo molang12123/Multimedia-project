@@ -5,18 +5,19 @@ signal state_changed(previous: int, current: int)
 signal selection_changed(song_id: String, difficulty: String)
 signal result_changed(result: Dictionary)
 
-enum Flow { MENU, SONG_SELECT, PLAYING, PAUSED, RESULTS, TUTORIAL, SETTINGS, FREE_PLAY }
+enum Flow { MENU, SONG_SELECT, PLAYING, PAUSED, RESULTS, TUTORIAL, SETTINGS, FREE_PLAY, HISTORY }
 
 const VALID_DIFFICULTIES := ["easy", "normal", "challenge"]
 const ALLOWED := {
-	Flow.MENU: [Flow.SONG_SELECT, Flow.TUTORIAL, Flow.SETTINGS, Flow.FREE_PLAY],
+	Flow.MENU: [Flow.SONG_SELECT, Flow.TUTORIAL, Flow.SETTINGS, Flow.FREE_PLAY, Flow.HISTORY],
 	Flow.SONG_SELECT: [Flow.MENU, Flow.PLAYING],
 	Flow.PLAYING: [Flow.PAUSED, Flow.RESULTS, Flow.MENU],
 	Flow.PAUSED: [Flow.PLAYING, Flow.SONG_SELECT, Flow.MENU],
 	Flow.RESULTS: [Flow.PLAYING, Flow.SONG_SELECT, Flow.MENU],
 	Flow.TUTORIAL: [Flow.MENU],
 	Flow.SETTINGS: [Flow.MENU],
-	Flow.FREE_PLAY: [Flow.MENU]
+	Flow.FREE_PLAY: [Flow.MENU],
+	Flow.HISTORY: [Flow.MENU]
 }
 
 var current_song_id: String = ""

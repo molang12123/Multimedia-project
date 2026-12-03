@@ -1,6 +1,7 @@
 extends Node
 ## A-owned navigation coordinator. Only this node changes game scenes/states.
 
+const HistoryStore = preload("res://scripts/core/history_store.gd")
 const MENU_SCENE := "res://scenes/ui/main_menu.tscn"
 const SONG_SCENE := "res://scenes/ui/song_select.tscn"
 const GAME_SCENE := "res://scenes/core/rhythm_game.tscn"
@@ -41,6 +42,7 @@ func _on_scene_changed() -> void:
 	var scene: Node = get_tree().current_scene
 	if scene == null:
 		return
+	_connect_if_present(scene, &"history_requested", Callable(self, "open_history"))
 	_connect_if_present(scene, &"start_pressed", Callable(self, "open_song_select"))
 	_connect_if_present(scene, &"song_selected", Callable(self, "select_song"))
 	_connect_if_present(scene, &"restart_requested", Callable(self, "restart_game"))
@@ -152,6 +154,8 @@ func finish_game(result: Dictionary) -> void:
 		return
 	AudioManager.stop_music()
 	if _switch_to(GameState.Flow.RESULTS, RESULTS_SCENE):
+		var err := HistoryStore.save_round(result)
+		result["history_saved"] = err == OK
 		GameState.set_result(result)
 
 
@@ -165,3 +169,7 @@ func open_settings() -> void:
 
 func open_free_play() -> void:
 	_switch_to(GameState.Flow.FREE_PLAY, "res://scenes/free_play/free_play.tscn")
+
+
+func open_history() -> void:
+	_switch_to(GameState.Flow.HISTORY, "res://scenes/ui/history_screen.tscn")

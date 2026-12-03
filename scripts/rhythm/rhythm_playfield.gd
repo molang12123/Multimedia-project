@@ -176,7 +176,7 @@ func finalize_rhythm() -> void:
 			_fail_note(n)
 	while _next_index < _notes.size():
 		var d: Dictionary = _notes[_next_index]
-		var info := {"t": d["t"], "lane": d["lane"], "kind": d["kind"]}
+		var info := {"t": d["t"], "lane": d["lane"], "kind": d["kind"], "len": d.get("len", 0.0)}
 		_register("miss", 0.0, info)
 		if d["kind"] == "hold":
 			_register("miss", 0.0, info, "tail")

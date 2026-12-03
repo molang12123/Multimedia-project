@@ -2,6 +2,8 @@ extends Control
 ## A-owned single-round integration. B/C/D may replace child scenes without
 ## changing the public calls below.
 
+var accuracy_report = preload("res://scripts/core/accuracy_report.gd").new()
+
 @onready var rhythm: RhythmPort = $RhythmPlayfield
 @onready var hud: UIPort = $RhythmHUD
 @onready var pause_overlay: UIPort = $PauseOverlay
@@ -11,6 +13,7 @@ func _ready() -> void:
 	GameManager.attach_controller(self)
 	rhythm.score_changed.connect(hud.set_score)
 	rhythm.note_judged.connect(hud.show_judgement)
+	rhythm.note_judged.connect(accuracy_report.record)
 	rhythm.rhythm_finished.connect(_on_rhythm_finished)
 	AudioManager.song_finished.connect(_on_song_finished)
 	hud.pause_requested.connect(GameManager.pause_game)
@@ -30,6 +33,7 @@ func _exit_tree() -> void:
 
 
 func _start_round() -> void:
+	accuracy_report.reset()
 	rhythm.reset_rhythm()
 	hud.set_song_info(GameState.current_song_id, GameState.current_difficulty)
 	hud.set_score(0)
@@ -69,4 +73,5 @@ func _on_song_finished() -> void:
 
 
 func _on_rhythm_finished(result: Dictionary) -> void:
+	result["accuracy_report"] = accuracy_report.build()
 	GameManager.finish_game(result)

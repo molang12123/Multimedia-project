@@ -57,7 +57,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 12
 alignment = 1
 
 [node name="Title" type="Label" parent="Background/Content" unique_id=2092528414]
@@ -79,32 +79,39 @@ vertical_alignment = 1
 layout_mode = 2
 
 [node name="StartButton" type="Button" parent="Background/Content" unique_id=696279811]
-custom_minimum_size = Vector2(0, 80)
+custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 theme_override_font_sizes/font_size = 34
 theme_override_styles/normal = SubResource("StyleBoxFlat_rhts7")
 text = "開始遊戲"
 
 [node name="FreePlayButton" type="Button" parent="Background/Content" unique_id=83672924]
-custom_minimum_size = Vector2(0, 80)
+custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 theme_override_font_sizes/font_size = 30
 theme_override_styles/normal = SubResource("StyleBoxFlat_7vrkn")
 text = "自由遊玩"
 
 [node name="TutorialButton" type="Button" parent="Background/Content" unique_id=1107471894]
-custom_minimum_size = Vector2(0, 80)
+custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 theme_override_font_sizes/font_size = 30
 theme_override_styles/normal = SubResource("StyleBoxFlat_fu7sn")
 text = "遊戲教學"
 
 [node name="SettingsButton" type="Button" parent="Background/Content" unique_id=1033114173]
-custom_minimum_size = Vector2(0, 80)
+custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 theme_override_font_sizes/font_size = 30
 theme_override_styles/normal = SubResource("StyleBoxFlat_jix8l")
 text = "遊戲設定"
+
+[node name="HistoryButton" type="Button" parent="Background/Content"]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+theme_override_styles/normal = SubResource("StyleBoxFlat_jix8l")
+text = "歷史成績"
 
 [node name="VersionLabel" type="Label" parent="Background/Content" unique_id=159594911]
 layout_mode = 2

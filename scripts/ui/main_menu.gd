@@ -1,5 +1,6 @@
 
 extends UIPort
+signal history_requested
 
 @onready var start_button: Button = $Background/Content/StartButton
 @onready var free_play_button: Button = $Background/Content/FreePlayButton
@@ -8,6 +9,7 @@ extends UIPort
 
 
 func _ready() -> void:
+	$Background/Content/HistoryButton.pressed.connect(func() -> void: history_requested.emit())
 	start_button.pressed.connect(_on_start_pressed)
 	free_play_button.pressed.connect(_on_free_play_pressed)
 	tutorial_button.pressed.connect(_on_tutorial_pressed)
